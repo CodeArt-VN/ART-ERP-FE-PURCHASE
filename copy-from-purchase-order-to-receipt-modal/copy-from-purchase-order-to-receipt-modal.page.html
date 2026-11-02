@@ -8,7 +8,7 @@
 					<app-input-control
 						style="min-width: 200px"
 						(change)="changeWarehouse()"
-						[field]="{branchConfig: {showingType: 'Warehouse', selectedBranch: this.env.selectedBranch}, id: 'IDWarehouse', label: 'Warehouse', type: 'ng-select-branch', dataSource: branchList, bindLabel: 'Name', bindValue: 'Id', placeholder: 'Search', form: formGroup}"
+						[field]="{id: 'IDWarehouse', label: 'Warehouse', type: 'ng-select-warehouse', placeholder: 'Search', form: formGroup}"
 					>
 					</app-input-control>
 				</div>
