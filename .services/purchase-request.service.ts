@@ -69,4 +69,22 @@ export class PURCHASE_RequestService extends PURCHASE_RequestProvider {
 			} else resolve(null);
 		});
 	}
+
+	importDetailFile(id: string | number, formData: FormData) {
+		return this.commonService.connect('UPLOAD', 'PURCHASE/Request/ImportDetailFile/' + id, formData).toPromise();
+	}
+
+	importDetail(fileToUpload: File, id: string | number) {
+		const formData = new FormData();
+		formData.append('fileKey', fileToUpload, fileToUpload.name);
+		return this.importDetailFile(id, formData);
+	}
+
+	itemSearch(query?: any) {
+		return this.commonService.connect('GET', 'PURCHASE/Request/ItemSearch/', query);
+	}
+
+	itemPrices(body: { Lines: any[] }) {
+		return this.runAction('POST', 'ItemPrices', body);
+	}
 }

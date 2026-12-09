@@ -5,6 +5,8 @@ import { AlertController, LoadingController, ModalController, NavController } fr
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PROD_ItemInVendorProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_QuotationService } from '../../.services/purchase-quotation.service';
+import { WMS_ItemService } from 'src/app/pages/WMS/.services/wms-item.service';
 
 @Component({
 	selector: 'app-purchase-quotation-items',
@@ -66,6 +68,8 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 
 	constructor(
 		public pageProvider: PROD_ItemInVendorProvider,
+		public purchaseQuotationService: PURCHASE_QuotationService,
+		public wmsItemService: WMS_ItemService,
 		public itemProvider: WMS_ItemProvider,
 		public env: EnvService,
 		public route: ActivatedRoute,
@@ -117,7 +121,7 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 
 		const group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.pageProvider.commonService.connect('GET', 'PURCHASE/Quotation/ItemSearch/', {
+				return this.purchaseQuotationService.itemSearch({
 					IDVendor: this._IDVendor,
 					IDQuotation: line.IDQuotation ?? this._IDPurchaseQuotation,
 					SortBy: ['Id_desc'],
@@ -440,9 +444,8 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 					IDVendor: this.formGroup.controls.IDBusinessPartner.value,
 				};
 				this.popoverSpinner = true;
-				this.itemProvider.commonService
-					.connect('GET', 'WMS/Item/GetItemPriceListVersion', queryPriceListVersion)
-					.toPromise()
+				this.wmsItemService
+					.getItemPriceListVersion(queryPriceListVersion)
 					.then((x) => {
 						if (x) {
 							i.PriceListVersion = x;
@@ -482,7 +485,7 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 				RequiredDate: this.formGroup.controls.RequiredDate.value,
 			};
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/AddAllProductFromVendor', postDTO).toPromise())
+				.showLoading('Please wait for a few moments', this.purchaseQuotationService.addAllProductFromVendor(postDTO))
 				.then((rs) => {
 					if (rs) {
 						this.onRefresh.emit();

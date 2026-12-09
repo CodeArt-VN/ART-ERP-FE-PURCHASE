@@ -9,11 +9,10 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { SaleOrderPickerModalPage } from '../sale-order-picker-modal/sale-order-picker-modal.page';
-import { PURCHASE_OrderService } from '../purchase-order-service';
+import { PURCHASE_OrderService } from '../.services/purchase-order.service';
+import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { CopyFromPurchaseOrderToReceiptModalPage } from '../copy-from-purchase-order-to-receipt-modal/copy-from-purchase-order-to-receipt-modal.page';
-import { APIList } from 'src/app/services/static/global-variable';
 import { PurchaseOrderItemsComponent } from './purchase-order-items/purchase-order-items.component';
 
 @Component({
@@ -59,7 +58,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 		public cdr: ChangeDetectorRef,
 		public router: Router,
 		public loadingController: LoadingController,
-		public commonService: CommonService
+		public commonService: CommonService,
+		public sysConfigService: SYS_ConfigService
 	) {
 		super();
 		this.pageConfig.isDetailPage = true;
@@ -69,23 +69,6 @@ export class PurchaseOrderDetailPage extends PageBase {
 			this.vendorView = true;
 		}
 		this.paymentFormGroup = formBuilder.group({ PaymentType: [''], PaymentSubType: [''], PaymentReason: [''] });
-		Object.assign(pageProvider, {
-			importDetail(fileToUpload: File, id) {
-				const formData: FormData = new FormData();
-				formData.append('fileKey', fileToUpload, fileToUpload.name);
-				return new Promise((resolve, reject) => {
-					this.commonService
-						.connect('UPLOAD', ApiSetting.apiDomain('PURCHASE/Order/ImportDetailFile/' + id), formData)
-						.toPromise()
-						.then((data) => {
-							resolve(data);
-						})
-						.catch((err) => {
-							reject(err);
-						});
-				});
-			},
-		});
 	}
 	buildFormGroup() {
 		this.formGroup = this.formBuilder.group({
@@ -135,24 +118,16 @@ export class PurchaseOrderDetailPage extends PageBase {
 			this.paymentStatusList = data;
 		});
 		Promise.all([
-			this.pageProvider.commonService
-				.connect('GET', 'SYS/Config/ConfigByBranch', {
-					Code: 'POShowSuggestedQuantity',
-					IDBranch: this.env.selectedBranch,
-				})
-				.toPromise(),
-			this.pageProvider.commonService
-				.connect('GET', 'SYS/Config/ConfigByBranch', {
-					Code: 'POShowAdjustedQuantity',
-					IDBranch: this.env.selectedBranch,
-				})
-				.toPromise(),
+			this.sysConfigService.getConfig(this.env.selectedBranch, ['POShowSuggestedQuantity', 'POShowAdjustedQuantity'], {
+				POShowSuggestedQuantity: false,
+				POShowAdjustedQuantity: false,
+			}),
 			this.contactProvider.read({ IsVendor: true, Take: 20 }),
 		]).then((values: any) => {
-			this.pageConfig.POShowSuggestedQuantity = JSON.parse(values[0]['Value']);
-			this.pageConfig.POShowAdjustedQuantity = JSON.parse(values[1]['Value']);
-			if (values && values[2] && values[2].data) {
-				this._vendorDataSource.selected = [...values[2].data];
+			this.pageConfig.POShowSuggestedQuantity = values[0].POShowSuggestedQuantity;
+			this.pageConfig.POShowAdjustedQuantity = values[0].POShowAdjustedQuantity;
+			if (values && values[1] && values[1].data) {
+				this._vendorDataSource.selected = [...values[1].data];
 			}
 			super.preLoadData(event);
 		});
@@ -266,9 +241,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 			}));
 		if (!lines.length) return;
 
-		this.commonService
-			.connect('POST', 'PURCHASE/Order/ItemPrices', { Lines: lines })
-			.toPromise()
+		this.pageProvider
+			.itemPrices({ Lines: lines })
 			.then((prices: any) => this.applyItemPrices(prices))
 			.catch(() => {});
 	}
@@ -395,7 +369,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider['importDetail'](event.target.files[0], this.id)
+			this.pageProvider.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();
@@ -541,7 +515,6 @@ export class PurchaseOrderDetailPage extends PageBase {
 
 	async createInvoice() {
 		// this.env
-		// 	.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'PURCHASE/Order/CopyToAPInvoice/', { Ids: [this.item.Id] }).toPromise())
 		// 	.then((resp: any) => {
 		// 		this.env
 		// 			.showPrompt('Do you want to open the newly created invoice?')
@@ -594,9 +567,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 			});
 			await loading.present().then(() => {
 				let postData = { Id: this.item.Id, SOIds: data.map((i) => i.Id) };
-				this.commonService
-					.connect('POST', ApiSetting.apiDomain('PURCHASE/Order/ImportDetailFromSaleOrders/'), postData)
-					.toPromise()
+				this.pageProvider
+					.importDetailFromSaleOrders(postData)
 					.then((data) => {
 						if (loading) loading.dismiss();
 						this.refresh();
@@ -643,9 +615,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 	getPaymentHistory() {
 		this.showSpinnerPayment = true;
 		let queryPayment = { Id: this.formGroup.get('Id').value };
-		this.commonService
-			.connect('GET', 'PURCHASE/Order/GetPaymentHistory/', queryPayment)
-			.toPromise()
+		this.pageProvider
+			.getPaymentHistory(queryPayment)
 			.then((result: any) => {
 				this.paymentDetailList = result;
 				if (!this.outgoingPaymentStatusList) {
@@ -706,9 +677,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 				DueDate: date,
 				OutgoingPaymentDetails: [this.formGroup.get('Id').value],
 			};
-			this.pageProvider.commonService
-				.connect('POST', 'BANK/OutgoingPayment/PostFromSource', obj)
-				.toPromise()
+			this.pageProvider
+				.postOutgoingPaymentFromSource(obj)
 				.then((rs: any) => {
 					this.env.showPrompt('Create outgoing payment successfully!', 'Do you want to navigate to outgoing payment ?').then((d) => {
 						this.nav('outgoing-payment/' + rs.Id, 'forward');
@@ -778,7 +748,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 	reOpen() {
 		this.env
 			.actionConfirm('disapprove', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.disapprove(this.pageConfig.isDetailPage ? this.item : this.selectedItems, APIList.PURCHASE_Order)
+				this.pageProvider.disapprove(this.pageConfig.isDetailPage ? this.item : this.selectedItems)
 			)
 			.then((_) => {
 				this.env.publishEvent({

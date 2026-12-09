@@ -4,6 +4,7 @@ import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PURCHASE_OrderProvider, SALE_OrderProvider, WMS_ItemProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 
@@ -30,6 +31,7 @@ export class CopyFromPurchaseQuotationToPurchaseOrder extends PageBase {
 	});
 	constructor(
 		public pageProvider: PURCHASE_OrderProvider,
+		public purchaseQuotationService: PURCHASE_QuotationService,
 		public itemProvider: WMS_ItemProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -156,7 +158,7 @@ export class CopyFromPurchaseQuotationToPurchaseOrder extends PageBase {
 			data: QuotationLines,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/CopyToPO/' + this.item.Id, postDATA).toPromise())
+			.showLoading('Please wait for a few moments', this.purchaseQuotationService.copyToPO(this.item.Id, postDATA))
 			.then((result: any) => {
 				this.modalController.dismiss(result);
 			})

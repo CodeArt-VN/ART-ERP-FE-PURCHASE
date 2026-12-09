@@ -6,17 +6,15 @@ import { BANK_OutgoingPaymentProvider, CRM_ContactProvider } from 'src/app/servi
 import { Location } from '@angular/common';
 import { lib } from 'src/app/services/static/global-functions';
 import { FormBuilder, Validators } from '@angular/forms';
-import { PURCHASE_OrderService } from '../purchase-order-service';
-import { PURCHASE_QuotationService } from '../purchase-quotation.service';
+import { PURCHASE_OrderService } from '../.services/purchase-order.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
 import { CopyFromPurchaseQuotationToPurchaseOrder } from '../copy-from-purchase-quotation-to-purchase-order-modal/copy-from-purchase-quotation-to-purchase-order-modal.page';
-import { PURCHASE_RequestService } from '../purchase-request.service';
+import { PURCHASE_RequestService } from '../.services/purchase-request.service';
 import { PurchaseOrderModalPage } from '../purchase-request-detail/purchase-order-modal/purchase-order-modal.page';
 import { SearchAsyncPopoverPage } from '../search-async-popover/search-async-popover.page';
 import { CopyFromPurchaseOrderToReceiptModalPage } from '../copy-from-purchase-order-to-receipt-modal/copy-from-purchase-order-to-receipt-modal.page';
 import { Router } from '@angular/router';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
-import { APIList } from 'src/app/services/static/global-variable';
-
 @Component({
 	selector: 'app-purchase-order',
 	templateUrl: 'purchase-order.page.html',
@@ -174,9 +172,8 @@ export class PurchaseOrderPage extends PageBase {
 				PaymentReason: this.formGroup.get('PaymentReason').value,
 				OutgoingPaymentDetails: this.selectedItems.map((d) => d.Id),
 			};
-			this.outgoingPaymentProvider.commonService
-				.connect('POST', 'BANK/OutgoingPayment/PostFromSource', obj)
-				.toPromise()
+			this.pageProvider
+				.postOutgoingPaymentFromSource(obj)
 				.then((rs: any) => {
 					this.env.showPrompt('Create outgoing payment successfully!', 'Do you want to navigate to outgoing payment ?').then((d) => {
 						this.nav('outgoing-payment/' + rs.Id, 'forward');
@@ -553,7 +550,7 @@ export class PurchaseOrderPage extends PageBase {
 	reOpen() {
 		this.env
 			.actionConfirm('disapprove', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.disapprove(this.pageConfig.isDetailPage ? this.item : this.selectedItems, APIList.PURCHASE_Order)
+				this.pageProvider.disapprove(this.pageConfig.isDetailPage ? this.item : this.selectedItems)
 			)
 			.then((_) => {
 				this.env.publishEvent({

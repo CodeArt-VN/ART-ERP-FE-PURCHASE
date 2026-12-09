@@ -82,12 +82,88 @@ export class PURCHASE_OrderService extends PURCHASE_OrderProvider {
 				.connect('POST', 'PURCHASE/Order/CopyToReceipt/', items)
 				.toPromise()
 				.then((resp: any) => {
-					env.publishEvent({ Code: pageConfig.pageName });
+					if (env && pageConfig?.pageName) {
+						env.publishEvent({ Code: pageConfig.pageName });
+					}
 					resolve(resp);
 				})
 				.catch((err) => {
 					reject(err);
 				});
 		});
+	}
+
+	purchaseBuyerReport(query?: any) {
+		return this.runAction('GET', 'PurchaseBuyerReport/', query);
+	}
+
+	purchaseVendorReport(query?: any) {
+		return this.runAction('GET', 'PurchaseVendorReport/', query);
+	}
+
+	purchaseProductReport(query?: any) {
+		return this.runAction('GET', 'PurchaseProductReport/', query);
+	}
+
+	apInvoiceReport(query?: any) {
+		return this.runAction('GET', 'APInvoiceReport/', query);
+	}
+
+	exportPurchaseOutletReport(query?: any) {
+		return this.commonService.export(
+			{
+				getExport: {
+					method: 'GET',
+					url: () => 'PURCHASE/Order/ExportPurchaseOutletReport/',
+				},
+			},
+			query
+		);
+	}
+
+	exportAPInvoiceReport(query?: any) {
+		return this.commonService.export(
+			{
+				getExport: {
+					method: 'GET',
+					url: () => 'PURCHASE/Order/ExportAPInvoiceReport/',
+				},
+			},
+			query
+		);
+	}
+
+	importDetailFile(id: string | number, fileToUpload: File) {
+		const formData = new FormData();
+		formData.append('fileKey', fileToUpload, fileToUpload.name);
+		return this.commonService.connect('UPLOAD', 'PURCHASE/Order/ImportDetailFile/' + id, formData).toPromise();
+	}
+
+	importDetail(fileToUpload: File, id: string | number) {
+		return this.importDetailFile(id, fileToUpload);
+	}
+
+	importDetailFromSaleOrders(postData: any) {
+		return this.runAction('POST', 'ImportDetailFromSaleOrders/', postData);
+	}
+
+	createFromRecommendation(postData: any) {
+		return this.runAction('POST', 'CreateFromRecommendation/', postData);
+	}
+
+	itemPrices(body: { Lines: any[] }) {
+		return this.runAction('POST', 'ItemPrices', body);
+	}
+
+	getPaymentHistory(query?: any) {
+		return this.runAction('GET', 'GetPaymentHistory/', query);
+	}
+
+	getPurchaseOrdersDebt(query?: any) {
+		return this.runAction('GET', 'GetPurchaseOrdersDebt/', query);
+	}
+
+	postOutgoingPaymentFromSource(body: any) {
+		return this.commonService.connect('POST', 'BANK/OutgoingPayment/PostFromSource', body).toPromise();
 	}
 }

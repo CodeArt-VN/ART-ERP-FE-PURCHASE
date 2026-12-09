@@ -4,9 +4,9 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
 import { PriceListVersionModalPage } from '../pricelist-version-modal/pricelist-version-modal.page';
-import { PURCHASE_QuotationService } from '../purchase-quotation.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
 import { CopyFromPurchaseQuotationToPurchaseOrder } from '../copy-from-purchase-quotation-to-purchase-order-modal/copy-from-purchase-quotation-to-purchase-order-modal.page';
-import { PURCHASE_RequestService } from '../purchase-request.service';
+import { PURCHASE_RequestService } from '../.services/purchase-request.service';
 import { PurchaseQuotationModalPage } from '../purchase-request-detail/purchase-quotation-modal/purchase-quotation-modal.page';
 import { SearchAsyncPopoverPage } from '../search-async-popover/search-async-popover.page';
 import { ItemPlanningDataModalPage } from '../item-planning-data-modal/item-planning-data-modal.page';
@@ -235,7 +235,7 @@ export class PurchaseQuotationPage extends PageBase {
 		let Ids = this.selectedItems.map((d) => d.Id);
 		this.env
 			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/Open/', { Ids: Ids }).toPromise()
+				this.pageProvider.open({ Ids: Ids })
 			)
 			.then((x) => {
 				this.env.showMessage('Reopened', 'success');

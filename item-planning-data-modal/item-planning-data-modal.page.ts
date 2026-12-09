@@ -6,9 +6,8 @@ import { ModalController, NavController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { PURCHASE_QuotationProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
 
 @Component({
 	selector: 'app-item-planning-data-modal',
@@ -22,7 +21,7 @@ export class ItemPlanningDataModalPage extends PageBase {
 	itemsVendor: any = [];
 	constructor(
 		public modal: ModalController,
-		public pageProvider: PURCHASE_QuotationProvider,
+		public pageProvider: PURCHASE_QuotationService,
 		public route: ActivatedRoute,
 		public router: Router,
 		public navCtrl: NavController,
@@ -38,9 +37,8 @@ export class ItemPlanningDataModalPage extends PageBase {
 	loadData(event?: any): void {
 		let postDTO = { Ids: [] };
 		postDTO.Ids = this.ids;
-		this.pageProvider.commonService
-			.connect('POST', ApiSetting.apiDomain('PURCHASE/Quotation/GetQuotaionLines'), this.ids)
-			.toPromise()
+		this.pageProvider
+			.getQuotationLines(this.ids)
 			.then((result) => {
 				this.itemsVendor = result;
 				this.loadedData();
@@ -91,13 +89,7 @@ export class ItemPlanningDataModalPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService
-					.connect(
-						'POST',
-						'Purchase/Quotation/UpdateMinimumOrderQty',
-						this.items.filter((d) => d.checked).map((d) => d.Id)
-					)
-					.toPromise()
+				this.pageProvider.updateMinimumOrderQty(this.items.filter((d) => d.checked).map((d) => d.Id))
 			)
 			.then((result: any) => {
 				this.modal.dismiss(result);

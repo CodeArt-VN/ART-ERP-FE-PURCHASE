@@ -7,10 +7,9 @@ import { BRA_BranchProvider, CRM_ContactProvider, HRM_StaffProvider, PURCHASE_Re
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { PurchaseOrderModalPage } from './purchase-order-modal/purchase-order-modal.page';
 import { PurchaseQuotationModalPage } from './purchase-quotation-modal/purchase-quotation-modal.page';
-import { PURCHASE_RequestService } from '../purchase-request.service';
+import { PURCHASE_RequestService } from '../.services/purchase-request.service';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PurchaseItemsComponent } from './purchase-items/purchase-items.component';
 
@@ -239,9 +238,8 @@ export class PurchaseRequestDetailPage extends PageBase {
 			}));
 		if (!lines.length) return;
 
-		this.commonService
-			.connect('POST', 'PURCHASE/Request/ItemPrices', { Lines: lines })
-			.toPromise()
+		this.pageProvider
+			.itemPrices({ Lines: lines })
 			.then((prices: any) => this.applyItemPrices(prices))
 			.catch(() => {});
 	}
@@ -494,7 +492,7 @@ export class PurchaseRequestDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.commonService.connect('UPLOAD', ApiSetting.apiDomain('PURCHASE/Request/ImportDetailFile/' + this.formGroup.get('Id').value), formData).toPromise()
+				this.pageProvider.importDetailFile(this.formGroup.get('Id').value, formData)
 			)
 			.then((resp: any) => {
 				this.submitAttempt = false;

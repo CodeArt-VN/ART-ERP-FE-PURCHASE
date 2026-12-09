@@ -6,6 +6,7 @@ import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HistoryService } from 'src/app/services/custom/history.service';
 import { PROD_ItemInVendorProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_RequestService } from '../../.services/purchase-request.service';
 import { IntervalItemModalComponent } from '../interval-item-modal/interval-item-modal';
 import { lib } from 'src/app/services/static/global-functions';
 
@@ -57,6 +58,7 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 
 	constructor(
 		public pageProvider: PROD_ItemInVendorProvider,
+		public purchaseRequestService: PURCHASE_RequestService,
 		public itemProvider: WMS_ItemProvider,
 		public historyService: HistoryService,
 		public env: EnvService,
@@ -151,7 +153,7 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 					: [];
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.pageProvider.commonService.connect('GET', 'PURCHASE/Request/ItemSearch/',{
+				return this.purchaseRequestService.itemSearch({
 					// IsVendorSearch: this._IDVendor ? true : false,
 					IDVendor: this._IDVendor,
 					IDPO: line.IDOrder,
@@ -318,11 +320,10 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 			return;
 		}
 
-		this.pageProvider.commonService
-			.connect('POST', 'PURCHASE/Request/ItemPrices', {
+		this.purchaseRequestService
+			.itemPrices({
 				Lines: [{ IDItem: idItem, IDVendor: idVendor || 0 }],
 			})
-			.toPromise()
 			.then((prices: any) => {
 				const row = prices?.[0];
 				if (row) {

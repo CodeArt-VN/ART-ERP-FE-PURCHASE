@@ -6,9 +6,9 @@ import { ModalController, NavController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { PROD_ItemInVendorProvider, PURCHASE_QuotationProvider } from 'src/app/services/static/services.service';
+import { PROD_ItemInVendorProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
 
 @Component({
 	selector: 'app-pricelist-version-modal',
@@ -24,7 +24,7 @@ export class PriceListVersionModalPage extends PageBase {
 
 	constructor(
 		public modal: ModalController,
-		public pageProvider: PURCHASE_QuotationProvider,
+		public pageProvider: PURCHASE_QuotationService,
 		public route: ActivatedRoute,
 		public router: Router,
 		public navCtrl: NavController,
@@ -41,9 +41,8 @@ export class PriceListVersionModalPage extends PageBase {
 	loadData(event?: any): void {
 		let postDTO = { Ids: [] };
 		postDTO.Ids = this.ids;
-		this.pageProvider.commonService
-			.connect('POST', ApiSetting.apiDomain('PURCHASE/Quotation/GetPriceListForVendor'), this.ids)
-			.toPromise()
+		this.pageProvider
+			.getPriceListForVendor(this.ids)
 			.then((result) => {
 				this.priceListForVendor = result;
 				this.loadedData();
@@ -115,7 +114,7 @@ export class PriceListVersionModalPage extends PageBase {
 			lines: this.items.filter((d) => !d.IDBusinessPartner && d.checked).map((d) => d.Id),
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'Purchase/Quotation/ApplyPriceListVerson', postDATA).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.applyPriceListVersion(postDATA))
 			.then((result: any) => {
 				console.log(result);
 				if (result.Count > 0) {

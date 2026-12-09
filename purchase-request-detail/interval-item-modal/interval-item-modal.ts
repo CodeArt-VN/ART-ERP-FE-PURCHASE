@@ -5,7 +5,8 @@ import { debounceTime, switchMap, from, Subject } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { FormManagementService } from 'src/app/services/page/form-management.service';
-import { PURCHASE_OrderIntervalProvider, PURCHASE_RequestProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_OrderIntervalService } from '../../.services/purchase-order-interval.service';
+import { PURCHASE_RequestService } from '../../.services/purchase-request.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -33,8 +34,8 @@ export class IntervalItemModalComponent extends PageBase {
 	constructor(
 		public modalController: ModalController,
 		private formBuilder: FormBuilder,
-		private intervalOrderProvider: PURCHASE_OrderIntervalProvider,
-		private purchaseRequestProvider: PURCHASE_RequestProvider,
+		private intervalOrderProvider: PURCHASE_OrderIntervalService,
+		private purchaseRequestProvider: PURCHASE_RequestService,
 		public env: EnvService
 	) {
 		super();
@@ -73,7 +74,7 @@ export class IntervalItemModalComponent extends PageBase {
 			});
 
 		this.searchItemDataSource = this.formManagementService.createSelectDataSource((term) => {
-			return this.intervalOrderProvider.commonService.connect('GET', 'PURCHASE/OrderInterval/ComponentSearch', {
+			return this.intervalOrderProvider.componentSearch({
 				IDBranch: this.formGroup.get('IDBranch').value,
 				IntervalName: this.formGroup.get('IntervalName').value,
 				Keyword: term,
@@ -141,8 +142,8 @@ export class IntervalItemModalComponent extends PageBase {
 		this.searchTrigger$.next();
 	}
 	searchItems() {
-		return this.intervalOrderProvider.commonService
-			.connect('GET', 'PURCHASE/OrderInterval/ComponentSearch', {
+		return this.intervalOrderProvider
+			.componentSearch({
 				IDBranch: this.formGroup.get('IDBranch').value,
 				IntervalName: this.formGroup.get('IntervalName').value || undefined,
 				Keyword: this.formGroup.get('Keyword').value,
@@ -255,9 +256,8 @@ export class IntervalItemModalComponent extends PageBase {
 		
 	}
 	async onExportToExcel() {
-		this.intervalOrderProvider.commonService
-			.connect('GET', 'PURCHASE/OrderInterval/ExportComponentItem', this.buildExportPayload())
-			.toPromise()
+		this.intervalOrderProvider
+			.exportComponentItem(this.buildExportPayload())
 			.then((url: any) => {
 				if (url.indexOf('http') == -1) {
 					url = environment.appDomain + url;
@@ -287,7 +287,7 @@ export class IntervalItemModalComponent extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.purchaseRequestProvider.commonService.connect('UPLOAD', 'PURCHASE/Request/ImportDetailFile/' + this.IDPurchaseRequest, formData).toPromise()
+				this.purchaseRequestProvider.importDetailFile(this.IDPurchaseRequest, formData)
 			)
 			.then((resp: any) => {
 				this.submitAttempt = false;

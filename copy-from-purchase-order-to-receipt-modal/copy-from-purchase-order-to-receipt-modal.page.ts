@@ -4,6 +4,7 @@ import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PURCHASE_OrderProvider, WMS_ItemProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { WMS_ReceiptService } from 'src/app/pages/WMS/.services/wms-receipt.service';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 
@@ -32,6 +33,7 @@ export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
 	constructor(
 		public pageProvider: PURCHASE_OrderProvider,
 		public receiptProvider: WMS_ReceiptProvider,
+		public wmsReceiptService: WMS_ReceiptService,
 		public itemProvider: WMS_ItemProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -179,7 +181,7 @@ export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
 			POCode: this.item.Code,
 			Lines: OrderLines,
 		};
-		this.env.showLoading('Please wait for a few moments', this.receiptProvider.commonService.connect('POST', 'WMS/Receipt', data).toPromise()).then((result: any) => {
+		this.env.showLoading('Please wait for a few moments', this.wmsReceiptService.createReceipt(data)).then((result: any) => {
 			this.modalController.dismiss(result);
 		});
 	}

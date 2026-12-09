@@ -14,7 +14,8 @@ import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms'
 import { CommonService } from 'src/app/services/core/common.service';
 import { CopyFromPurchaseQuotationToPurchaseOrder } from '../copy-from-purchase-quotation-to-purchase-order-modal/copy-from-purchase-quotation-to-purchase-order-modal.page';
 import { PriceListVersionModalPage } from '../pricelist-version-modal/pricelist-version-modal.page';
-import { PURCHASE_QuotationService } from '../purchase-quotation.service';
+import { PURCHASE_QuotationService } from '../.services/purchase-quotation.service';
+import { WMS_ItemService } from 'src/app/pages/WMS/.services/wms-item.service';
 import { ItemPlanningDataModalPage } from '../item-planning-data-modal/item-planning-data-modal.page';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PurchaseQuotationItemsComponent } from './purchase-quotation-items/purchase-quotation-items.component';
@@ -51,6 +52,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		public contactProvider: CRM_ContactProvider,
 		public branchProvider: BRA_BranchProvider,
 		public itemProvider: WMS_ItemProvider,
+		public wmsItemService: WMS_ItemService,
 		public popoverCtrl: PopoverController,
 		public sysConfigService: SYS_ConfigService,
 		public env: EnvService,
@@ -238,9 +240,8 @@ export class PurchaseQuotationDetailPage extends PageBase {
 			}));
 		if (!lines.length) return;
 
-		this.commonService
-			.connect('POST', 'PURCHASE/Quotation/ItemPrices', { Lines: lines })
-			.toPromise()
+		this.pageProvider
+			.itemPrices({ Lines: lines })
 			.then((prices: any) => this.applyItemPrices(prices))
 			.catch(() => {});
 	}
@@ -365,8 +366,6 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		this.saveChange();
 	}
 
-
-
 	removeQuotationItem(Ids: number[]) {
 		if (!Ids || !Ids.length) return;
 		const groups = this.formGroup.get('QuotationLines') as FormArray;
@@ -381,7 +380,6 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		}
 		this.calcTotalAfterTax();
 	}
-
 
 	calcTotalAfterTax() {
 		if (this.formGroup.get('QuotationLines').getRawValue()) {
@@ -419,7 +417,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 			let Ids = [this.item.Id];
 			this.env.showPrompt(null, null, 'Do you want to confirm?').then((_) => {
 				this.env
-					.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/Confirm/', { Ids: Ids }).toPromise())
+					.showLoading('Please wait for a few moments', this.pageProvider.confirm({ Ids: Ids }))
 					.then((x) => {
 						this.env.showMessage('Confirmed', 'success');
 						this.env.publishEvent({ Code: this.pageConfig.pageName });
@@ -432,7 +430,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		let Ids = [this.item.Id];
 		this.env
 			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/Open/', { Ids: Ids }).toPromise()
+				this.pageProvider.open({ Ids: Ids })
 			)
 			.then((x) => {
 				this.env.showMessage('Reopened', 'success');
@@ -606,7 +604,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 				RequiredDate: this.formGroup.controls.RequiredDate.value,
 			};
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'PURCHASE/Quotation/AddAllProductFromVendor', postDTO).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.addAllProductFromVendor(postDTO))
 				.then((rs) => {
 					if (rs) {
 						this.refresh();
@@ -640,9 +638,8 @@ export class PurchaseQuotationDetailPage extends PageBase {
 					IDVendor: this.item.IDBusinessPartner,
 				};
 				this.popoverSpinner = true;
-				this.itemProvider.commonService
-					.connect('GET', 'WMS/Item/GetItemPriceListVersion', queryPriceListVersion)
-					.toPromise()
+				this.wmsItemService
+					.getItemPriceListVersion(queryPriceListVersion)
 					.then((x) => {
 						if (x) {
 							i.PriceListVersion = x;
@@ -692,7 +689,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.commonService.connect('UPLOAD', 'PURCHASE/Quotation/ImportDetailFile/' + this.formGroup.get('Id').value, formData).toPromise()
+				this.pageProvider.importDetail(event.target.files[0], this.formGroup.get('Id').value)
 			)
 			.then((resp: any) => {
 				this.submitAttempt = false;
