@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,6 +19,7 @@ import { PurchaseOrderItemsComponent } from './purchase-order-items/purchase-ord
 	selector: 'app-purchase-order-detail',
 	templateUrl: './purchase-order-detail.page.html',
 	styleUrls: ['./purchase-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderDetailPage extends PageBase {
@@ -172,9 +173,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 	 * IDItem is missing from that list — preload them so ng-select can bind labels.
 	 */
 	protected async onHistoryDataReady(): Promise<void> {
-		const bag: any[] = Array.isArray(this.historySnapshotBefore?._Items)
-			? [...this.historySnapshotBefore._Items]
-			: [];
+		const bag: any[] = Array.isArray(this.historySnapshotBefore?._Items) ? [...this.historySnapshotBefore._Items] : [];
 		const known = new Set(bag.map((i) => Number(i?.Id)).filter((id) => id > 0));
 		const needed = new Set<number>();
 		for (const step of this.historySnapshots || []) {
@@ -192,9 +191,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 
 		const missing = [...needed];
 		try {
-			const rows: any = await this.itemProvider
-				.search({ Id: JSON.stringify(missing), Take: missing.length, Skip: 0 })
-				.toPromise();
+			const rows: any = await this.itemProvider.search({ Id: JSON.stringify(missing), Take: missing.length, Skip: 0 }).toPromise();
 			const list = Array.isArray(rows) ? rows : rows?.data || [];
 			for (const it of list) {
 				const id = Number(it?.Id);
@@ -369,7 +366,8 @@ export class PurchaseOrderDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider.importDetail(event.target.files[0], this.id)
+			this.pageProvider
+				.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();
@@ -390,7 +388,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 								message: 'Có ' + resp.ErrorList.length + ' lỗi khi import:' + message,
 								cssClass: 'alert-text-left',
 								buttons: [
-									{ text: 'Không', role: 'cancel', handler: () => { } },
+									{ text: 'Không', role: 'cancel', handler: () => {} },
 									{
 										text: 'Có',
 										cssClass: 'success-btn',
@@ -542,7 +540,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 							this.nav('/ap-invoice');
 						}
 					})
-					.catch((_) => { });
+					.catch((_) => {});
 			})
 			.catch((err) => this.env.showMessage(err));
 	}
@@ -765,7 +763,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 	}
 
 	//TODO: Remove empty functions
-	changeDate(_e?: any) { }
+	changeDate(_e?: any) {}
 	noCheckDirty = false;
 	paymentReasonList = [];
 	paymentTypeList = [];

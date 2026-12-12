@@ -4,30 +4,30 @@
 			class="po-order-lines-table"
 			[trackBy]="page?.pageConfig?.isHistoryView ? '_historyTrackKey' : null"
 			[rows]="formGroup.get('OrderLines')['controls']"
-			[showSpinner]="page.pageConfig?.showSpinner"
+			[showSpinner]="$safeNavigationMigration(page.pageConfig?.showSpinner)"
 		>
 			<datatable-empty-message subMessage="Please click add new to start...">
 				<ng-template datatable-empty-message-template>
 					<div>
-						<ion-button
-							*ngIf="page.pageConfig.canEdit && formGroup.get('OrderLines')['controls']?.length == 0"
-							size="small"
-							(click)="addLine({ IDOrder: this.item.Id, Id: 0 }, true)"
-						>
-							<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-							{{ 'Add product' | translate }}
-						</ion-button>
+						@if (page.pageConfig.canEdit && formGroup.get('OrderLines')['controls']?.length == 0) {
+							<ion-button size="small" (click)="addLine({ IDOrder: this.item.Id, Id: 0 }, true)">
+								<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+								{{ 'Add product' | translate }}
+							</ion-button>
+						}
 					</div>
 				</ng-template>
 			</datatable-empty-message>
-			<datatable-column [checkbox]="true" property="value" *ngIf="page.pageConfig.canEdit">
-				<ng-template datatable-header-template>
-					<input class="c-checkbox" type="checkbox" (change)="toggleSelectAll()" [checked]="isAllSelected" />
-				</ng-template>
-				<ng-template let-g="row" datatable-cell-template>
-					<app-input-control (change)="changeSelection(g)" [field]="{ id: 'IsChecked', label: 'Checked', type: 'checkbox', form: g }"></app-input-control>
-				</ng-template>
-			</datatable-column>
+			@if (page.pageConfig.canEdit) {
+				<datatable-column [checkbox]="true" property="value">
+					<ng-template datatable-header-template>
+						<input class="c-checkbox" type="checkbox" (change)="toggleSelectAll()" [checked]="isAllSelected" />
+					</ng-template>
+					<ng-template let-g="row" datatable-cell-template>
+						<app-input-control (change)="changeSelection(g)" [field]="{ id: 'IsChecked', label: 'Checked', type: 'checkbox', form: g }"></app-input-control>
+					</ng-template>
+				</datatable-column>
+			}
 			<datatable-column class="col-id" name="No." property="#"></datatable-column>
 
 			<datatable-column class="col-name" name="Item" property="IDItem">
@@ -65,27 +65,26 @@
 					</app-input-control>
 				</ng-template>
 			</datatable-column>
-			<datatable-column
-				*ngIf="page.pageConfig.POShowSuggestedQuantity && item.Type == 'FromPurchaseSuggestion'"
-				class="col-number po-qty-col"
-				name="Đề nghị"
-				property="SuggestedQuantity"
-			>
-				<ng-template let-g="row" datatable-cell-template>
-					<app-input-control (change)="submitData(g)" [field]="{ id: 'SuggestedQuantity', type: 'number', form: g }"></app-input-control>
-				</ng-template>
-			</datatable-column>
+			@if (page.pageConfig.POShowSuggestedQuantity && item.Type == 'FromPurchaseSuggestion') {
+				<datatable-column class="col-number po-qty-col" name="Đề nghị" property="SuggestedQuantity">
+					<ng-template let-g="row" datatable-cell-template>
+						<app-input-control (change)="submitData(g)" [field]="{ id: 'SuggestedQuantity', type: 'number', form: g }"></app-input-control>
+					</ng-template>
+				</datatable-column>
+			}
 			<datatable-column class="col-number po-qty-col" name="Order quantity" property="UoMQuantityExpected">
 				<ng-template let-g="row" datatable-cell-template>
 					<app-input-control (change)="submitData(g)" [field]="{ id: 'UoMQuantityExpected', type: 'number', form: g }"></app-input-control>
 				</ng-template>
 			</datatable-column>
 
-			<datatable-column *ngIf="page.pageConfig.POShowAdjustedQuantity" class="col-number po-qty-col" name="SL đ.chỉnh" property="QuantityAdjusted">
-				<ng-template let-g="row" datatable-cell-template>
-					<app-input-control (change)="submitData(g)" [field]="{ id: 'QuantityAdjusted', type: 'number', form: g }"></app-input-control>
-				</ng-template>
-			</datatable-column>
+			@if (page.pageConfig.POShowAdjustedQuantity) {
+				<datatable-column class="col-number po-qty-col" name="SL đ.chỉnh" property="QuantityAdjusted">
+					<ng-template let-g="row" datatable-cell-template>
+						<app-input-control (change)="submitData(g)" [field]="{ id: 'QuantityAdjusted', type: 'number', form: g }"></app-input-control>
+					</ng-template>
+				</datatable-column>
+			}
 
 			<datatable-column class="col-number po-qty-col" name="Discount" property="TotalDiscount">
 				<ng-template let-g="row" datatable-cell-template>
@@ -131,40 +130,47 @@
 				</ng-template>
 			</datatable-column>
 
-			<datatable-column class="col-icon" name="" property="value" *ngIf="page.pageConfig.canEdit">
-				<ng-template datatable-header-template>
-					<ion-icon
-						color="danger"
-						class="min-btn clickable"
-						title="{{ 'SELECTED_ITEMS' | translate: { COUNT: selectedOrderLines.controls?.length } }}"
-						name="trash-outline"
-						(click)="removeSelectedItems()"
-					></ion-icon>
-				</ng-template>
-				<ng-template let-idx="idx" datatable-cell-template>
-					<ion-icon color="danger" class="min-btn clickable" name="trash-outline" (click)="removeLine(idx)" title="Remove line"></ion-icon>
-				</ng-template>
-			</datatable-column>
+			@if (page.pageConfig.canEdit) {
+				<datatable-column class="col-icon" name="" property="value">
+					<ng-template datatable-header-template>
+						<ion-icon
+							color="danger"
+							class="min-btn clickable"
+							title="{{ 'SELECTED_ITEMS' | translate: { COUNT: $safeNavigationMigration(selectedOrderLines.controls?.length) } }}"
+							name="trash-outline"
+							(click)="removeSelectedItems()"
+						></ion-icon>
+					</ng-template>
+					<ng-template let-idx="idx" datatable-cell-template>
+						<ion-icon color="danger" class="min-btn clickable" name="trash-outline" (click)="removeLine(idx)" title="Remove line"></ion-icon>
+					</ng-template>
+				</datatable-column>
+			}
 		</app-data-table>
 	</ng-container>
 </form>
 
-<div class="ion-padding-start" *ngIf="page.pageConfig.canEdit && !page?.pageConfig?.isHistoryView">
-	<ion-button fill="clear" size="small" (click)="addLine({ IDOrder: this.item.Id, Id: 0 }, true)">
-		<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-		{{ 'Add product' | translate }}
-	</ion-button>
-
-	<ion-button fill="clear" size="small" (click)="showSaleOrderPickerModal()">
-		<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-		{{ 'Add items from SO' | translate }}
-	</ion-button>
-</div>
-
-<div class="ion-padding" *ngIf="vendorView">
-	<ion-buttons class="ion-justify-content-end" slot="end">
-		<ion-button style="margin-right: 0" *ngIf="formGroup.get('Status').value == 'Ordered'" fill="solid" expand="block" size="small" (click)="confirmOrder()">
-			{{ 'Confirm order' | translate }}
+@if (page.pageConfig.canEdit && !page?.pageConfig?.isHistoryView) {
+	<div class="ion-padding-start">
+		<ion-button fill="clear" size="small" (click)="addLine({ IDOrder: this.item.Id, Id: 0 }, true)">
+			<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+			{{ 'Add product' | translate }}
 		</ion-button>
-	</ion-buttons>
-</div>
+		<ion-button fill="clear" size="small" (click)="showSaleOrderPickerModal()">
+			<ion-icon slot="start" name="add-circle-outline"></ion-icon>
+			{{ 'Add items from SO' | translate }}
+		</ion-button>
+	</div>
+}
+
+@if (vendorView) {
+	<div class="ion-padding">
+		<ion-buttons class="ion-justify-content-end" slot="end">
+			@if (formGroup.get('Status').value == 'Ordered') {
+				<ion-button style="margin-right: 0" fill="solid" expand="block" size="small" (click)="confirmOrder()">
+					{{ 'Confirm order' | translate }}
+				</ion-button>
+			}
+		</ion-buttons>
+	</div>
+}

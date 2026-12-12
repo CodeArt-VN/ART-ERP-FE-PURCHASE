@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { Subject, concat, of, distinctUntilChanged, tap, switchMap, catchError } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { HistoryService } from 'src/app/services/custom/history.service';
 	selector: 'app-purchase-order-items',
 	templateUrl: './purchase-order-items.component.html',
 	styleUrls: ['./purchase-order-items.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderItemsComponent extends PageBase implements DoCheck {
@@ -65,9 +66,7 @@ export class PurchaseOrderItemsComponent extends PageBase implements DoCheck {
 		this.formGroup.controls.OrderLines = new FormArray([]);
 		this.items?.forEach((i) => this.addLine(i));
 		if (this.page?.pageConfig?.isHistoryView) {
-			(this.formGroup.controls.OrderLines as FormArray).controls.forEach((g) =>
-				g.enable({ emitEvent: false })
-			);
+			(this.formGroup.controls.OrderLines as FormArray).controls.forEach((g) => g.enable({ emitEvent: false }));
 		} else {
 			this.updateFormPermissions();
 		}
@@ -218,7 +217,7 @@ export class PurchaseOrderItemsComponent extends PageBase implements DoCheck {
 				this.IDUoMChange(group);
 				return;
 			} else {
-				this.env.showMessage('The item has not been set tax','danger');
+				this.env.showMessage('The item has not been set tax', 'danger');
 			}
 		}
 

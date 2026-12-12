@@ -2,149 +2,180 @@
 	<div>
 		<ion-list lines="none">
 			<div class="ion-padding">
-				<ng-container [ngSwitch]="type">
-					<ng-container *ngSwitchDefault>
-						<app-form-control
-							(controlChange)="onChange($event)"
-							[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
+				@switch (type) { @default {
+				<app-form-control
+					(controlChange)="onChange($event)"
+					[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
 						bindLabel:'Name',bindValue:'Id', form:formGroup}"
-						>
-						</app-form-control>
-					</ng-container>
-					<ng-container *ngSwitchCase="'PurchaseOrder'">
-						<app-form-control
-							(controlChange)="onChange($event)"
-							[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
+				>
+				</app-form-control>
+				} @case ('PurchaseOrder') {
+				<app-form-control
+					(controlChange)="onChange($event)"
+					[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
 					bindLabel:'VendorName',bindValue:'Id', form:formGroup}"
-						>
-							<ng-template input-control-template ng-label-tmp let-i="item">
-								<div *ngIf="i?.Id">
-									<span><ion-text color="primary">#{{i.Id}} </ion-text></span>
-									<span *ngIf="i.VendorName"> {{i.VendorName}} → {{i.StorerName}}</span>
-								</div>
-							</ng-template>
-							<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
-									<span
-										><ion-text color="primary">#{{i.Id}} <small *ngIf="i.Code"> PO: {{i.Code}}</small></ion-text></span
-									>
-
-									<small *ngIf="i.ExpectedReceiptDate"> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yyyy'}}</small>
-									<p>
-										<span>{{i._Vendor?.Name || i.VendorName}}</span>
-										→
-										<span>{{i._Storer?.Name || i.StorerName}}</span>
-									</p>
-								</div>
-							</ng-template>
-						</app-form-control>
-					</ng-container>
-
-					<ng-container *ngSwitchCase="'PurchaseRequest'">
-						<app-form-control
-							(controlChange)="onChange($event)"
-							[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
+				>
+					<ng-template input-control-template ng-label-tmp let-i="item">
+						@if (i?.Id) {
+						<div>
+							<span><ion-text color="primary">#{{i.Id}} </ion-text></span>
+							@if (i.VendorName) {
+							<span> {{i.VendorName}} → {{i.StorerName}}</span>
+							}
+						</div>
+						}
+					</ng-template>
+					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
+						@if (i) {
+						<div>
+							<span
+								><ion-text color="primary"
+									>#{{i.Id}} @if (i.Code) {
+									<small> PO: {{i.Code}}</small>
+									}</ion-text
+								></span
+							>
+							@if (i.ExpectedReceiptDate) {
+							<small> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+							}
+							<p>
+								<span>{{i._Vendor?.Name || i.VendorName}}</span>
+								→
+								<span>{{i._Storer?.Name || i.StorerName}}</span>
+							</p>
+						</div>
+						}
+					</ng-template>
+				</app-form-control>
+				} @case ('PurchaseRequest') {
+				<app-form-control
+					(controlChange)="onChange($event)"
+					[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
 							bindLabel:'Id',bindValue:'Id', form:formGroup}"
-						>
-							<ng-template input-control-template ng-label-tmp let-i="item">
-								<div *ngIf="i?.Id">
-									<span><ion-text color="primary">#{{i.Id}} </ion-text></span
-									><span *ngIf="i._Vendor"> | {{'Vendor' | translate}}: {{i._Vendor.Code}} - {{i._Vendor.Name}}</span>
-									<span *ngIf="!i._Vendor && i._Requester"
-										><small *ngIf="i.RequiredDate">{{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small> {{'Requester' | translate}}: {{i._Requester.Code}} -
-										{{i._Requester.FullName}}</span
-									>
-								</div>
-							</ng-template>
-							<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
-									<span><ion-text color="primary">#{{i.Id}}</ion-text></span>
-									<span *ngIf="i._Vendor"> | {{'Vendor' | translate}}: {{i._Vendor.Code}} - {{i._Vendor.Name}}</span>
-									<p *ngIf="i._Requester">
-										<small *ngIf="i.RequiredDate"> {{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small> {{'Requester' | translate}}: {{i._Requester.Code}} -
-										{{i._Requester.FullName}}
-									</p>
-								</div>
-							</ng-template>
-						</app-form-control>
-					</ng-container>
-					<ng-container *ngSwitchCase="'Receipt'">
-						<app-form-control
-							(controlChange)="onChange($event)"
-							[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
+				>
+					<ng-template input-control-template ng-label-tmp let-i="item">
+						@if (i?.Id) {
+						<div>
+							<span><ion-text color="primary">#{{i.Id}} </ion-text></span>@if (i._Vendor) {
+							<span> | {{'Vendor' | translate}}: {{i._Vendor.Code}} - {{i._Vendor.Name}}</span>
+							} @if (!i._Vendor && i._Requester) {
+							<span
+								>@if (i.RequiredDate) {
+								<small>{{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+								} {{'Requester' | translate}}: {{i._Requester.Code}} - {{i._Requester.FullName}}</span
+							>
+							}
+						</div>
+						}
+					</ng-template>
+					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
+						@if (i) {
+						<div>
+							<span><ion-text color="primary">#{{i.Id}}</ion-text></span>
+							@if (i._Vendor) {
+							<span> | {{'Vendor' | translate}}: {{i._Vendor.Code}} - {{i._Vendor.Name}}</span>
+							} @if (i._Requester) {
+							<p>
+								@if (i.RequiredDate) {
+								<small> {{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+								} {{'Requester' | translate}}: {{i._Requester.Code}} - {{i._Requester.FullName}}
+							</p>
+							}
+						</div>
+						}
+					</ng-template>
+				</app-form-control>
+				} @case ('Receipt') {
+				<app-form-control
+					(controlChange)="onChange($event)"
+					[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
 							bindLabel:'Id',bindValue:'Id', form:formGroup}"
-						>
-							<ng-template input-control-template ng-label-tmp let-i="item">
-								<div *ngIf="i">
-									<span
-										><ion-text color="primary"
-											>#{{i.Id}}
-											<span *ngIf="i.VendorName"> {{i.VendorName}} → {{i.StorerName}}</span>
-										</ion-text>
-									</span>
-								</div>
-							</ng-template>
-							<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
-									<span><ion-text color="primary">#{{i.Id}}</ion-text></span>
-									<small *ngIf="i.IDPurchaseOrder"> PO: {{i.IDPurchaseOrder}}</small>
-									<small *ngIf="i.VehicleNumber"> Xe: {{i.VehicleNumber}}</small>
-									<small *ngIf="i.ExpectedReceiptDate"> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yy'}}</small>
-									<p>
-										<span>{{i.VendorName}}</span>
-										→
-										<span>{{i.StorerName}}</span>
-									</p>
-								</div>
-							</ng-template>
-						</app-form-control>
-					</ng-container>
-
-					<ng-container *ngSwitchCase="'PurchaseQuotation'">
-						<app-form-control
-							(controlChange)="onChange($event)"
-							[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
+				>
+					<ng-template input-control-template ng-label-tmp let-i="item">
+						@if (i) {
+						<div>
+							<span
+								><ion-text color="primary"
+									>#{{i.Id}} @if (i.VendorName) {
+									<span> {{i.VendorName}} → {{i.StorerName}}</span>
+									}
+								</ion-text>
+							</span>
+						</div>
+						}
+					</ng-template>
+					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
+						@if (i) {
+						<div>
+							<span><ion-text color="primary">#{{i.Id}}</ion-text></span>
+							@if (i.IDPurchaseOrder) {
+							<small> PO: {{i.IDPurchaseOrder}}</small>
+							} @if (i.VehicleNumber) {
+							<small> Xe: {{i.VehicleNumber}}</small>
+							} @if (i.ExpectedReceiptDate) {
+							<small> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yy'}}</small>
+							}
+							<p>
+								<span>{{i.VendorName}}</span>
+								→
+								<span>{{i.StorerName}}</span>
+							</p>
+						</div>
+						}
+					</ng-template>
+				</app-form-control>
+				} @case ('PurchaseQuotation') {
+				<app-form-control
+					(controlChange)="onChange($event)"
+					[field]="{id:'Id',label: title||'Search', type: 'ng-select-async',dataSource:_dataSource,
 							bindLabel:'Id',bindValue:'Id', form:formGroup}"
-						>
-							<ng-template input-control-template ng-label-tmp let-i="item">
-								<div *ngIf="i">
-									<ion-text color="primary">#{{i.Id}} - {{i?._BusinessPartnerName}} → {{i._BranchName}}</ion-text>
-									<small *ngIf="i.SourceType">{{i.SourceType}}: {{i.SourceKey}}</small>
-								</div>
-							</ng-template>
-							<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
-									<span><ion-text color="primary">#{{i.Id}} - {{i._BusinessPartnerName}} → {{i._BranchName}}</ion-text></span>
-									<p *ngIf="i.SourceType">{{i.SourceType}}: {{i.SourceKey}}</p>
-								</div>
-							</ng-template>
-						</app-form-control>
-					</ng-container>
-				</ng-container>
+				>
+					<ng-template input-control-template ng-label-tmp let-i="item">
+						@if (i) {
+						<div>
+							<ion-text color="primary">#{{i.Id}} - {{i?._BusinessPartnerName}} → {{i._BranchName}}</ion-text>
+							@if (i.SourceType) {
+							<small>{{i.SourceType}}: {{i.SourceKey}}</small>
+							}
+						</div>
+						}
+					</ng-template>
+					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
+						@if (i) {
+						<div>
+							<span><ion-text color="primary">#{{i.Id}} - {{i._BusinessPartnerName}} → {{i._BranchName}}</ion-text></span>
+							@if (i.SourceType) {
+							<p>{{i.SourceType}}: {{i.SourceKey}}</p>
+							}
+						</div>
+						}
+					</ng-template>
+				</app-form-control>
+				} }
 
 				<!-- <div class="c-control" >
-					<label class="c-label" for="IDstaff">{{'Purchase Order'}}</label>
-					<ng-select
-						[(ngModel)]="purchaseOrder"
-						class="c-input"
-						labelForId="Id"
-						[items]="_dataSource?.item$ | async"
-						[typeahead]="_dataSource?.input$"
-						[loading]="_dataSource?.loading"
-						[virtualScroll]="true"
-						bindLabel="Id"
-						placeholder="{{'Search...' | translate}}"
-					>
-						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
-								<div>
-									<span [ngOptionHighlight]="search">{{i.Id}}</span>
-								</div>
-							
-							</div>
-						</ng-template>
-					</ng-select>
-				</div> -->
+        <label class="c-label" for="IDstaff">{{'Purchase Order'}}</label>
+        <ng-select
+          [(ngModel)]="purchaseOrder"
+          class="c-input"
+          labelForId="Id"
+          [items]="_dataSource?.item$ | async"
+          [typeahead]="_dataSource?.input$"
+          [loading]="_dataSource?.loading"
+          [virtualScroll]="true"
+          bindLabel="Id"
+          placeholder="{{'Search...' | translate}}"
+          >
+          <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+            <div *ngIf="i">
+              <div>
+                <span [ngOptionHighlight]="search">{{i.Id}}</span>
+              </div>
+
+            </div>
+          </ng-template>
+        </ng-select>
+      </div> -->
 
 				<div class="c-control">
 					<ion-button color="primary" expand="block" (click)="submit()"> {{'Submit'| translate}} </ion-button>

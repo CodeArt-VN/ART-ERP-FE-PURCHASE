@@ -4,7 +4,7 @@
 		<ion-buttons slot="end">
 			<section class="table">
 				<div class="header-control col-name cell" style="min-width: 200px">
-					<span  style="min-width: 100px">{{'Warehouse' | translate}} &nbsp;</span>
+					<span style="min-width: 100px">{{'Warehouse' | translate}} &nbsp;</span>
 					<app-input-control
 						style="min-width: 200px"
 						(change)="changeWarehouse()"
@@ -79,12 +79,13 @@
 		<datatable-column class="col-name" name="Quantity import" property="QuantityImport">
 			<ng-template datatable-header-template>
 				<span>{{'Quantity import' | translate}}</span>
+				@if (showButtonSave) {
 				<ion-icon
-					*ngIf="showButtonSave"
 					(click)="toggleAllShippedQty()"
 					[color]="item._IsShippedAll? 'danger': 'success'"
 					[name]="item._IsShippedAll? 'remove-circle-outline': 'checkmark-done-circle-outline' "
 				></ion-icon>
+				}
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
 				<app-input-control
@@ -95,13 +96,14 @@
             }"
 					(change)="qtyImportedChange(i._formGroup)"
 				></app-input-control>
+				@if ((i._formGroup.controls.UoMQuantityExpected.value - i._formGroup.controls.QuantityReceived.value) != 0 ) {
 				<ion-icon
-					*ngIf="(i._formGroup.controls.UoMQuantityExpected.value - i._formGroup.controls.QuantityReceived.value) != 0 "
 					(click)="toggleShippedQty(i._formGroup)"
 					[color]="i._formGroup.controls.UoMQuantityExpected.value == i._formGroup.controls.QuantityImport.value ? 'danger' : 'primary'"
 					class="min-btn"
 					[name]="i._formGroup.controls.UoMQuantityExpected.value == i._formGroup.controls.QuantityImport.value ? 'remove-circle-outline' : 'checkmark-circle-outline'"
 				></ion-icon>
+				}
 			</ng-template>
 		</datatable-column>
 
@@ -144,19 +146,19 @@
 </ion-content>
 <ion-footer [translucent]="true" collapse="fade">
 	<ion-toolbar>
-		<ion-button *ngIf="showButtonSave" size="large" slot="end" (click)="submitForm()">{{'Save' | translate}}</ion-button>
-		<ion-title *ngIf="!showButtonSave">
+		@if (showButtonSave) {
+		<ion-button size="large" slot="end" (click)="submitForm()">{{'Save' | translate}}</ion-button>
+		} @if (!showButtonSave) {
+		<ion-title>
 			<ion-chip>
 				<ion-icon name="alert-circle-outline" color="warning"> </ion-icon>
 				<ion-label
-					>{{'PO has been entered into the warehouse. See more at ASN:' | translate}}
-					<ng-container *ngFor="let r of listIDASN">
-						<a href="/#/receipt/{{r}}" class="clickable" (click)="nav('/receipt/' + r);modalController.dismiss(null)" (mousedown)="$event.stopPropagation()"
-							>#{{ r }}
-						</a>
-					</ng-container>
+					>{{'PO has been entered into the warehouse. See more at ASN:' | translate}} @for (r of listIDASN; track r) {
+					<a href="/#/receipt/{{r}}" class="clickable" (click)="nav('/receipt/' + r);modalController.dismiss(null)" (mousedown)="$event.stopPropagation()">#{{ r }} </a>
+					}
 				</ion-label>
 			</ion-chip>
 		</ion-title>
+		}
 	</ion-toolbar>
 </ion-footer>

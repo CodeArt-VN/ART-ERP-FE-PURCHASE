@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BANK_OutgoingPaymentProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
@@ -19,6 +19,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-purchase-order',
 	templateUrl: 'purchase-order.page.html',
 	styleUrls: ['purchase-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderPage extends PageBase {
@@ -82,7 +83,7 @@ export class PurchaseOrderPage extends PageBase {
 			if (values[2]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[2]
+					...values[2],
 				};
 			}
 			if (values[3]) {
@@ -129,8 +130,8 @@ export class PurchaseOrderPage extends PageBase {
 		super.loadedData(event);
 	}
 
-	merge() { }
-	split() { }
+	merge() {}
+	split() {}
 	submitOrders() {
 		if (this.submitAttempt) {
 			return;
@@ -425,7 +426,7 @@ export class PurchaseOrderPage extends PageBase {
 						this.nav('/ap-invoice/' + resp[0], 'forward');
 					}
 				})
-				.catch((_) => { });
+				.catch((_) => {});
 		});
 	}
 
@@ -522,7 +523,7 @@ export class PurchaseOrderPage extends PageBase {
 		}
 		this.submitAttempt = true;
 		if (this.pageConfig.ShowDelete) {
-			let hasSource = this.selectedItems.some(s => s.SourceKey || s.SourceKey > 0);
+			let hasSource = this.selectedItems.some((s) => s.SourceKey || s.SourceKey > 0);
 			if (hasSource) {
 				this.pageProvider
 					.deleteOrders(this.selectedItems, this.env, this.pageConfig, 'DELETE_FROM')

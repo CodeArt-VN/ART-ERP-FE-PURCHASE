@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { ItemPlanningDataDetailPage } from './item-planning-data-detail.page';
 import { ShareModule } from 'src/app/share.module';
 import { InputControlComponent } from 'src/app/components/controls/input-control.component';

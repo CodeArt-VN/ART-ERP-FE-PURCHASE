@@ -1,15 +1,9 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	HRM_StaffProvider,
-	PURCHASE_QuotationDetailProvider,
-	WMS_ItemProvider,
-} from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, HRM_StaffProvider, PURCHASE_QuotationDetailProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { CopyFromPurchaseQuotationToPurchaseOrder } from '../copy-from-purchase-quotation-to-purchase-order-modal/copy-from-purchase-quotation-to-purchase-order-modal.page';
@@ -24,6 +18,7 @@ import { PurchaseQuotationItemsComponent } from './purchase-quotation-items/purc
 	selector: 'app-purchase-quotation-detail',
 	templateUrl: './purchase-quotation-detail.page.html',
 	styleUrls: ['./purchase-quotation-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseQuotationDetailPage extends PageBase {
@@ -39,11 +34,11 @@ export class PurchaseQuotationDetailPage extends PageBase {
 	_isVendorSearch = false;
 	_isShowtoggleAllQuantity = true;
 	_vendorDataSource = this.buildSelectDataSource((term) => {
-		return this.contactProvider.search({ SkipAddress: true, IsVendor: true, SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term  });
+		return this.contactProvider.search({ SkipAddress: true, IsVendor: true, SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term });
 	});
 
 	_staffDataSource = this.buildSelectDataSource((term) => {
-		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term  });
+		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
 
 	constructor(
@@ -115,11 +110,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 	}
 
 	canVendorCreateQuotation() {
-		return (
-			this.vendorView &&
-			this.pageConfig.canCreateFromVendor &&
-			(!this.item?.Id || this.item.Id == 0 || this.item.IDBusinessPartner == this.env.user.IDBusinessPartner)
-		);
+		return this.vendorView && this.pageConfig.canCreateFromVendor && (!this.item?.Id || this.item.Id == 0 || this.item.IDBusinessPartner == this.env.user.IDBusinessPartner);
 	}
 
 	canShowVendorProductActions() {
@@ -167,10 +158,10 @@ export class PurchaseQuotationDetailPage extends PageBase {
 				this._vendorDataSource.selected.push(...values[1].data);
 			}
 			if (values[2]) this._statusLineList = values[2];
-			if(values[3]){
+			if (values[3]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[3]
+					...values[3],
 				};
 			}
 			super.preLoadData(event);
@@ -351,8 +342,6 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		}
 	}
 
-	
-
 	changeIsDiscontinued(group) {
 		if (group.get('IsDiscontinued').value) {
 			group.get('Price').setValue(null);
@@ -416,22 +405,18 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		} else {
 			let Ids = [this.item.Id];
 			this.env.showPrompt(null, null, 'Do you want to confirm?').then((_) => {
-				this.env
-					.showLoading('Please wait for a few moments', this.pageProvider.confirm({ Ids: Ids }))
-					.then((x) => {
-						this.env.showMessage('Confirmed', 'success');
-						this.env.publishEvent({ Code: this.pageConfig.pageName });
-						this.refresh();
-					});
+				this.env.showLoading('Please wait for a few moments', this.pageProvider.confirm({ Ids: Ids })).then((x) => {
+					this.env.showMessage('Confirmed', 'success');
+					this.env.publishEvent({ Code: this.pageConfig.pageName });
+					this.refresh();
+				});
 			});
 		}
 	}
 	sendQuotationRequest() {
 		let Ids = [this.item.Id];
 		this.env
-			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.open({ Ids: Ids })
-			)
+			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () => this.pageProvider.open({ Ids: Ids }))
 			.then((x) => {
 				this.env.showMessage('Reopened', 'success');
 				this.env.publishEvent({ Code: this.pageConfig.pageName });
@@ -603,15 +588,13 @@ export class PurchaseQuotationDetailPage extends PageBase {
 				QuantityRequired: this.formGroupQuantityProduct.controls.Quantity.value,
 				RequiredDate: this.formGroup.controls.RequiredDate.value,
 			};
-			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.addAllProductFromVendor(postDTO))
-				.then((rs) => {
-					if (rs) {
-						this.refresh();
-					} else {
-						this.env.showMessage('Failed', 'danger');
-					}
-				});
+			this.env.showLoading('Please wait for a few moments', this.pageProvider.addAllProductFromVendor(postDTO)).then((rs) => {
+				if (rs) {
+					this.refresh();
+				} else {
+					this.env.showMessage('Failed', 'danger');
+				}
+			});
 		}
 		this._isOpenAddAllProductFromVendor = false;
 	}
@@ -687,10 +670,7 @@ export class PurchaseQuotationDetailPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.importDetail(event.target.files[0], this.formGroup.get('Id').value)
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.importDetail(event.target.files[0], this.formGroup.get('Id').value))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				this.refresh();

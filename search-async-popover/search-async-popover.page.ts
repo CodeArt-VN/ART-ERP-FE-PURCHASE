@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { NavController, NavParams, PopoverController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, NavParams, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { HRM_StaffProvider, PURCHASE_OrderProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { FormBuilder } from '@angular/forms';
 	selector: 'app-search-async-popover',
 	templateUrl: './search-async-popover.page.html',
 	styleUrls: ['./search-async-popover.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SearchAsyncPopoverPage {

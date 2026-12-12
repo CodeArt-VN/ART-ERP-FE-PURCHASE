@@ -1,8 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { diffDates } from '@fullcalendar/core/internal';
-import { ModalController, NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +12,7 @@ import { PURCHASE_QuotationService } from '../.services/purchase-quotation.servi
 	selector: 'app-item-planning-data-modal',
 	templateUrl: './item-planning-data-modal.page.html',
 	styleUrls: ['./item-planning-data-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemPlanningDataModalPage extends PageBase {
@@ -86,14 +86,9 @@ export class ItemPlanningDataModalPage extends PageBase {
 	}
 
 	submitForm() {
-		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.updateMinimumOrderQty(this.items.filter((d) => d.checked).map((d) => d.Id))
-			)
-			.then((result: any) => {
-				this.modal.dismiss(result);
-			});
+		this.env.showLoading('Please wait for a few moments', this.pageProvider.updateMinimumOrderQty(this.items.filter((d) => d.checked).map((d) => d.Id))).then((result: any) => {
+			this.modal.dismiss(result);
+		});
 	}
 
 	selectItem(item: any) {

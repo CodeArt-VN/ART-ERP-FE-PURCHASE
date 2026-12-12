@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { PURCHASE_ItemPlanningDataProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { SortConfig } from 'src/app/interfaces/options-interface';
 	selector: 'app-item-planning-data',
 	templateUrl: 'item-planning-data.page.html',
 	styleUrls: ['item-planning-data.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemPlanningDataPage extends PageBase {

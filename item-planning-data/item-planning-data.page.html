@@ -20,10 +20,12 @@
 		>
 			<datatable-empty-message subMessage="Please click add new to start..." [showImg]="false" minHeight="125px">
 				<ng-template datatable-empty-message-template>
-					<ion-button (click)="addPlanningVendor()" size="small" fill="outline" *ngIf="pageConfig.canEdit">
+					@if (pageConfig.canEdit) {
+					<ion-button (click)="addPlanningVendor()" size="small" fill="outline">
 						<ion-icon slot="start" name="add-outline"></ion-icon>
 						{{ 'Add planning vendor' | translate }}
 					</ion-button>
+					}
 				</ng-template>
 			</datatable-empty-message>
 			<datatable-column [checkbox]="true" name=""></datatable-column>
@@ -35,12 +37,16 @@
 			<!-- <datatable-column class="col-id" name="IDVendor" property="IDVendor" [navLink]="pageConfig.pageName"></datatable-column> -->
 			<datatable-column class="col-name" name="Vendor" property="_Vendor">
 				<ng-template let-i="row" datatable-cell-template>
-					<div *ngIf="i._Vendor">
+					@if (i._Vendor) {
+					<div>
 						<span (mousedown)="$event.stopPropagation()"> #{{ i?._Vendor?.Id }} </span>
-						<a class="clickable" [routerLink]="['/vendor/' + i?._Vendor?.Id]" (mousedown)="$event.stopPropagation()"><ion-icon name="open-outline"></ion-icon></a>
+						<a class="clickable" [routerLink]="['/vendor/' + $safeNavigationMigration(i?._Vendor?.Id)]" (mousedown)="$event.stopPropagation()"
+							><ion-icon name="open-outline"></ion-icon
+						></a>
 						<small label class="bold">{{ i?._Vendor?.Code }}</small>
 						<div>{{ i?._Vendor?.Name }}</div>
 					</div>
+					}
 				</ng-template>
 			</datatable-column>
 

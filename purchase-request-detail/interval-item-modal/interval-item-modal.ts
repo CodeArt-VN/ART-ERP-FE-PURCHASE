@@ -1,6 +1,6 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { debounceTime, switchMap, from, Subject } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +13,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-interval-item',
 	templateUrl: './interval-item-modal.html',
 	styleUrls: ['./interval-item-modal.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IntervalItemModalComponent extends PageBase {
@@ -221,7 +222,7 @@ export class IntervalItemModalComponent extends PageBase {
 			const baseUoM = item?.UoMs?.find((u) => u.IsBaseUoM);
 			const taxRate = item?.TaxRate ?? item?.PurchaseTaxInPercent ?? null;
 			const taxId = item?.IDTax ?? item?.IDPurchaseTaxDefinition ?? null;
-			const vendorId = item.IDVendor === '' ? null : item.IDVendor ?? null;
+			const vendorId = item.IDVendor === '' ? null : (item.IDVendor ?? null);
 			return {
 				IDItem: item.Id,
 				IDItemUoM: item.IDItemUoM,
@@ -234,43 +235,45 @@ export class IntervalItemModalComponent extends PageBase {
 				QuantityRemainingOpen: item.Quantity,
 				IDTax: taxId,
 				TaxRate: taxRate,
-				RequiredDate : this.RequiredDate
+				RequiredDate: this.RequiredDate,
 			};
 		});
-		const orderLines = lines.reduce((acc: Record<number, any>, line, index) => {
-			acc[index] = line;
-			return acc;
-		}, {} as Record<number, any>);
+		const orderLines = lines.reduce(
+			(acc: Record<number, any>, line, index) => {
+				acc[index] = line;
+				return acc;
+			},
+			{} as Record<number, any>
+		);
 		const payload = {
 			IDBranch: this.formGroup.get('IDBranch').value,
 			Id: this.IDPurchaseRequest,
 			OrderLines: orderLines,
 		};
-		this.env.showLoading('Please wait for a few moments', this.purchaseRequestProvider.save(payload)).then(() => {
-			this.env.showMessage('Saved', 'success');
-			this.dismissModal(true);
-		})
-		.catch((err) => {
-			this.env.showMessage(err, 'danger');
-		});
-		
+		this.env
+			.showLoading('Please wait for a few moments', this.purchaseRequestProvider.save(payload))
+			.then(() => {
+				this.env.showMessage('Saved', 'success');
+				this.dismissModal(true);
+			})
+			.catch((err) => {
+				this.env.showMessage(err, 'danger');
+			});
 	}
 	async onExportToExcel() {
-		this.intervalOrderProvider
-			.exportComponentItem(this.buildExportPayload())
-			.then((url: any) => {
-				if (url.indexOf('http') == -1) {
-					url = environment.appDomain + url;
-				}
-				var pom = document.createElement('a');
-				pom.setAttribute('target', '_blank');
-				pom.setAttribute('href', url);
-				//pom.setAttribute('target', '_blank');
-				pom.style.display = 'none';
-				document.body.appendChild(pom);
-				pom.click();
-				document.body.removeChild(pom);
-			});
+		this.intervalOrderProvider.exportComponentItem(this.buildExportPayload()).then((url: any) => {
+			if (url.indexOf('http') == -1) {
+				url = environment.appDomain + url;
+			}
+			var pom = document.createElement('a');
+			pom.setAttribute('target', '_blank');
+			pom.setAttribute('href', url);
+			//pom.setAttribute('target', '_blank');
+			pom.style.display = 'none';
+			document.body.appendChild(pom);
+			pom.click();
+			document.body.removeChild(pom);
+		});
 	}
 	onClickImport() {
 		this.importfile.nativeElement.value = '';
@@ -285,10 +288,7 @@ export class IntervalItemModalComponent extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.purchaseRequestProvider.importDetailFile(this.IDPurchaseRequest, formData)
-			)
+			.showLoading('Please wait for a few moments', this.purchaseRequestProvider.importDetailFile(this.IDPurchaseRequest, formData))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				if (resp.ErrorList && resp.ErrorList.length) {

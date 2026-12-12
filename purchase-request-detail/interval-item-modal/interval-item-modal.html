@@ -7,15 +7,14 @@
 				(change)="triggerSearch()"
 				[field]="{id:'IntervalName',label:'Interval', dataSource: intervalDataSource,type:'ng-select-async',bindLabel:'Name',bindValue:'Name',form:formGroup,clearable:true}"
 			></app-input-control>
-			
 
 			<ion-button fill="solid" size="small" color="primary" [disabled]="!selectedItems || selectedItems.length ==0" (click)="applyItems()">
 				&nbsp;{{ 'Add items' | translate }} &nbsp;
 			</ion-button>
 
 			<!-- <ion-button title="{{'Search' | translate}}" (click)="pageConfig.isShowSearch =! pageConfig.isShowSearch">
-				<ion-icon slot="icon-only" name="search-outline"></ion-icon>
-			</ion-button> -->
+      <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+    </ion-button> -->
 			<ion-button class="ion-hide-sm-down" (click)="onClickImport()" title="{{'Import' | translate}}">
 				<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 				<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="onImport($event)" />
@@ -67,13 +66,14 @@
 						></a>
 						&nbsp;
 						<span [title]="i.Name">
-							<b *ngIf="i.Code" (mousedown)="$event.stopPropagation()">{{ i.Code }}</b>
-							{{ i.Name }}
+							@if (i.Code) {
+							<b (mousedown)="$event.stopPropagation()">{{ i.Code }}</b>
+							} {{ i.Name }}
 						</span>
 						<!-- <span [title]="g.Name">
-							<b *ngIf="g.Code" (mousedown)="$event.stopPropagation()">{{ g.Code }}</b>
-							{{ g.Name }}
-						</span> -->
+            <b *ngIf="g.Code" (mousedown)="$event.stopPropagation()">{{ g.Code }}</b>
+            {{ g.Name }}
+          </span> -->
 					</ng-template>
 				</datatable-column>
 				<datatable-column class="col-uom" name="UoM" property="IDItemUoM">
