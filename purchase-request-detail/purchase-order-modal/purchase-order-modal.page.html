@@ -64,14 +64,20 @@
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-name" name="Name" property="IDItem">
-				<ng-template let-i="row" datatable-cell-template> <span *ngIf="i._Item?.Code">{{i._Item?.Code}} - </span>{{i._Item.Name}} </ng-template>
+				<ng-template let-i="row" datatable-cell-template>
+					@if (i._Item?.Code) {
+					<span>{{i._Item?.Code}} - </span>
+					}{{i._Item.Name}}
+				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-name" name="UoM" property="UoMName"> </datatable-column>
 
 			<datatable-column class="col-qty" name="Quantity" property="Quantity">
 				<ng-template let-i="row" datatable-cell-template>
 					<span>{{i.QuantityRemainingOpen||0 | number: '1.0-0'}}</span>
-					<small *ngIf="i.UoMName ">{{i.UoMName}}</small>
+					@if (i.UoMName ) {
+					<small>{{i.UoMName}}</small>
+					}
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

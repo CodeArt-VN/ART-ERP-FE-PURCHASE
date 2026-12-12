@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,7 +13,13 @@ import { PURCHASE_RequestService } from '../.services/purchase-request.service';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PurchaseItemsComponent } from './purchase-items/purchase-items.component';
 
-@Component({ selector: 'app-purchase-request-detail', templateUrl: './purchase-request-detail.page.html', styleUrls: ['./purchase-request-detail.page.scss'], standalone: false })
+@Component({
+	selector: 'app-purchase-request-detail',
+	templateUrl: './purchase-request-detail.page.html',
+	styleUrls: ['./purchase-request-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false,
+})
 export class PurchaseRequestDetailPage extends PageBase {
 	@ViewChild('importfile') importfile: any;
 	@ViewChild('orderItems') orderItems: PurchaseItemsComponent;
@@ -162,9 +168,7 @@ export class PurchaseRequestDetailPage extends PageBase {
 	 * IDItem is missing — preload into historySnapshotBefore._Items for ng-select.
 	 */
 	protected async onHistoryDataReady(): Promise<void> {
-		const bag: any[] = Array.isArray(this.historySnapshotBefore?._Items)
-			? [...this.historySnapshotBefore._Items]
-			: [];
+		const bag: any[] = Array.isArray(this.historySnapshotBefore?._Items) ? [...this.historySnapshotBefore._Items] : [];
 		// Also seed from current live line helpers
 		for (const line of this.historySnapshotBefore?.OrderLines || []) {
 			if (line?._Item?.Id && !bag.some((i) => i.Id == line._Item.Id)) {
@@ -188,9 +192,7 @@ export class PurchaseRequestDetailPage extends PageBase {
 
 		const missing = [...needed];
 		try {
-			const rows: any = await this.itemProvider
-				.search({ Id: JSON.stringify(missing), Take: missing.length, Skip: 0 })
-				.toPromise();
+			const rows: any = await this.itemProvider.search({ Id: JSON.stringify(missing), Take: missing.length, Skip: 0 }).toPromise();
 			const list = Array.isArray(rows) ? rows : rows?.data || [];
 			for (const it of list) {
 				const id = Number(it?.Id);
@@ -490,10 +492,7 @@ export class PurchaseRequestDetailPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.importDetailFile(this.formGroup.get('Id').value, formData)
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.importDetailFile(this.formGroup.get('Id').value, formData))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				this.refresh();

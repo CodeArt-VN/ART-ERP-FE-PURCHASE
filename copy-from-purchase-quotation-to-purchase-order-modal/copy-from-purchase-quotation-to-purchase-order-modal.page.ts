@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-copy-from-purchase-quotation-to-purchase-order-modal',
 	templateUrl: './copy-from-purchase-quotation-to-purchase-order-modal.page.html',
 	styleUrls: ['./copy-from-purchase-quotation-to-purchase-order-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CopyFromPurchaseQuotationToPurchaseOrder extends PageBase {
@@ -26,7 +27,7 @@ export class CopyFromPurchaseQuotationToPurchaseOrder extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
 	constructor(
@@ -142,7 +143,7 @@ export class CopyFromPurchaseQuotationToPurchaseOrder extends PageBase {
 			.map((d) => {
 				return {
 					UoMQuantityExpected: d.UoMQuantityExpected,
-					QuantityRemainingOpen : d. QuantityRemainingOpen,
+					QuantityRemainingOpen: d.QuantityRemainingOpen,
 					// Id: d.Id,
 					// IDItem: d.IDItem,
 					// IDItemUoM: d.IDItemUoM,

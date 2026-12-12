@@ -87,13 +87,14 @@
             }"
 					(change)="calcTotalAfterTax(i._formGroup)"
 				></app-input-control>
+				@if (i._formGroup.controls.QuantityRemainingOpen.value != 0 ) {
 				<ion-icon
-					*ngIf="i._formGroup.controls.QuantityRemainingOpen.value != 0 "
 					(click)="toggleUoMQtyExpected(i._formGroup)"
 					[color]="i._formGroup.controls.UoMQuantityExpected.value == i._formGroup.controls.QuantityRemainingOpen.value ? 'danger' : 'primary'"
 					class="min-btn"
 					[name]="i._formGroup.controls.UoMQuantityExpected.value == i._formGroup.controls.QuantityRemainingOpen.value ? 'remove-circle-outline' : 'checkmark-circle-outline'"
 				></ion-icon>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-price" name="Discount" property="TotalDiscount">

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { PURCHASE_OrderProvider } from 'src/app/services/static/services.service';
@@ -13,11 +13,12 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-purchase-order-note',
 	templateUrl: 'purchase-order-note.page.html',
 	styleUrls: ['purchase-order-note.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderNotePage extends PageBase {
 	statusList = [];
-	configByBranch :any = {};
+	configByBranch: any = {};
 
 	constructor(
 		public pageProvider: PURCHASE_OrderProvider,
@@ -42,13 +43,13 @@ export class PurchaseOrderNotePage extends PageBase {
 
 	preLoadData(event?: any): void {
 		Promise.all([
-			this.sysConfigService.getConfig(this.env.selectedBranch, ['PONConvertToLargerUoM', 'PONShowPackingUoM', 'PONShowEACaseOnly','SmallLogo']),
+			this.sysConfigService.getConfig(this.env.selectedBranch, ['PONConvertToLargerUoM', 'PONShowPackingUoM', 'PONShowEACaseOnly', 'SmallLogo']),
 			this.env.getStatus('PurchaseOrder'),
 		]).then((values: any) => {
 			this.configByBranch = {
-				IDBranch : this.env.selectedBranch,
-				Configs: values[0]
-			}
+				IDBranch: this.env.selectedBranch,
+				Configs: values[0],
+			};
 			// this.pageConfig.PONConvertToLargerUoM = values[0]['PONConvertToLargerUoM'];
 			// this.pageConfig.PONShowPackingUoM = values[0]['PONShowPackingUoM'];
 			// this.pageConfig.PONShowEACaseOnly = values[0]['PONShowEACaseOnly'];

@@ -27,40 +27,41 @@
 				<input class="c-checkbox" type="checkbox" (change)="checkAllVendor($event)" />
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				<ng-container *ngIf="!i.IDItem">
-					<input class="c-checkbox" type="checkbox" [(ngModel)]="i.checked" (change)="changeVendor(i, null)" />
-				</ng-container>
+				@if (!i.IDItem) {
+				<input class="c-checkbox" type="checkbox" [(ngModel)]="i.checked" (change)="changeVendor(i, null)" />
+				}
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-name" name="Item" property="Id">
 			<ng-template let-i="row" datatable-cell-template>
-				<ng-container *ngIf="i.IDItem">
-					<span *ngIf="i.IDItem"><b>{{i._Item?.Code}} - {{i._Item?.Name}} </b> </span>
-				</ng-container>
-				<ng-container *ngIf="!i.IDItem">
-					<span class="spacing"></span>
-					<span>
-						<a [href]="'#/'+'business-partner/'+i.Id" (click)="nav('business-partner/'+i.Id,'forward')" title="{{'Vendor' | translate}}">
-							{{i.Id}}
-							<ion-icon name="open-outline"></ion-icon>
-						</a>
-						{{i.Name}}
-					</span>
-				</ng-container>
+				@if (i.IDItem) { @if (i.IDItem) {
+				<span><b>{{i._Item?.Code}} - {{i._Item?.Name}} </b> </span>
+				} } @if (!i.IDItem) {
+				<span class="spacing"></span>
+				<span>
+					<a [href]="'#/'+'business-partner/'+i.Id" (click)="nav('business-partner/'+i.Id,'forward')" title="{{'Vendor' | translate}}">
+						{{i.Id}}
+						<ion-icon name="open-outline"></ion-icon>
+					</a>
+					{{i.Name}}
+				</span>
+				}
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-number" name="Quantity" property="Id">
 			<ng-template let-i="row" datatable-cell-template>
-				<b *ngIf="i.IDItem">{{i.Quantity}} <small>{{i.UoMName}}</small></b>
+				@if (i.IDItem) {
+				<b>{{i.Quantity}} <small>{{i.UoMName}}</small></b>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>
 </ion-content>
 
 <!-- <ion-footer>
-  <ion-toolbar>
-    <ion-button size="large" slot="end" (click)="submitForm()">{{'Submit' | translate}}</ion-button>
-  </ion-toolbar>
+<ion-toolbar>
+  <ion-button size="large" slot="end" (click)="submitForm()">{{'Submit' | translate}}</ion-button>
+</ion-toolbar>
 </ion-footer> -->

@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PURCHASE_RequestService } from '../.services/purchase-request.service';
@@ -12,6 +12,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-purchase-request',
 	templateUrl: 'purchase-request.page.html',
 	styleUrls: ['purchase-request.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseRequestPage extends PageBase {
@@ -103,7 +104,7 @@ export class PurchaseRequestPage extends PageBase {
 								this.nav('/purchase-order/' + rs.Id, 'forward');
 							});
 							if (rs.Count > 0) {
-								this.env.showErrorMessage({error: { ExceptionMessage: rs.ExceptionMessage } });
+								this.env.showErrorMessage({ error: { ExceptionMessage: rs.ExceptionMessage } });
 							}
 							this.refresh();
 							this.env.publishEvent({ Code: this.pageConfig.pageName });

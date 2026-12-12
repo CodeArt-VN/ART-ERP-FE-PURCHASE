@@ -1,92 +1,68 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ng-container *ngIf="!pageConfig.showSpinner">
-			<ng-container
-				*ngIf="
-	(pageConfig.ShowCopyToReceipt && pageConfig.canCopyToReceipt) 
-	||(pageConfig.ShowRequestOutgoingPayment && pageConfig.canRequestOutgoingPayment) 
-	||(pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice)"
-			>
-				<ion-button class="clickable" tollbarSelected title="{{'Copy' | translate}}" (click)="presentCopyPopover($event)">
-					<ion-icon name="copy-outline" color="primary" slot="icon-only"></ion-icon>
-				</ion-button>
-				<span class="split">|</span>
-			</ng-container>
-
-			<ion-popover #copyPopover [isOpen]="isOpenCopyPopover" (didDismiss)="isOpenCopyPopover = false">
-				<ng-template>
-					<ion-content scroll-y="false">
-						<ion-list lines="none">
-							<ion-item
-								*ngIf="pageConfig.canCopyToReceipt && pageConfig.ShowCopyToReceipt"
-								[button]="true"
-								[detail]="false"
-								(click)="copyPopover.dismiss() ;copyToReceipt()"
-								title="{{'Copy to goods receipt' | translate}}"
-							>
-								<ion-icon name="clipboard-list" color="success" slot="start"></ion-icon>
-								<ion-label> {{'Copy to goods receipt' | translate}}</ion-label>
-							</ion-item>
-
-							<ion-item
-								title="{{'Copy to A/P invoice' | translate}}"
-								*ngIf="pageConfig.ShowCopyToAPInvoice&& pageConfig.canCopyToAPInvoice"
-								[button]="true"
-								[detail]="false"
-								(click)="copyPopover.dismiss() ;createInvoice()"
-							>
-								<ion-icon name="receipt-outline" color="success" slot="start"></ion-icon>
-								<ion-label>{{'Copy to A/P invoice' | translate}}</ion-label>
-							</ion-item>
-
-							<ion-item
-								title="{{'Copy to outgoing payment' | translate}}"
-								*ngIf="pageConfig.ShowRequestOutgoingPayment&& pageConfig.canRequestOutgoingPayment"
-								[button]="true"
-								[detail]="false"
-								(click)="copyPopover.dismiss() ;presentPopover()"
-							>
-								<ion-icon name="money-check" color="success" slot="start"></ion-icon>
-								<ion-label>{{'Copy to outgoing payment' | translate}}</ion-label>
-							</ion-item>
-						</ion-list>
-					</ion-content>
-				</ng-template>
-			</ion-popover>
-			<ion-button *ngIf="pageConfig.ShowSubmitOrders && pageConfig.canSubmitOrders" fill="clear" title="Order submitted" (click)="submitOrders()">
-				<ion-icon slot="start" name="cart-outline"></ion-icon>
-			</ion-button>
-			<ion-button *ngIf="pageConfig.ShowReOpen && pageConfig.canSendReOpenRequest" fill="clear" title="Reopen" (click)="reOpen()">
-				<ion-icon slot="start" name="paper-plane"></ion-icon>
-			</ion-button>
-			<ion-button
-				*ngIf="segmentView=='s1' && pageConfig.canEdit"
-				(click)="addProduct()"
-				title="{{'Add product' | translate}}"
-			>
-				<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
-			</ion-button>
-			<ion-button
-				class="ion-hide-sm-down"
-				*ngIf="segmentView=='s1' && pageConfig.canExport && item?.Id"
-				(click)="export()"
-				title="{{'Export' | translate}}"
-			>
-				<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
-			</ion-button>
-			<ion-button (click)="importClick()" *ngIf="formGroup.controls.Status.value=='Draft' && pageConfig.canEdit" title="{{'Import product' | translate}}">
-				<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
-			</ion-button>
-			<ion-button (click)="print()" title="{{'Print' | translate}}">
-				<ion-icon slot="icon-only" name="print"></ion-icon>
-			</ion-button>
-		</ng-container>
+		@if (!pageConfig.showSpinner) { @if ( (pageConfig.ShowCopyToReceipt && pageConfig.canCopyToReceipt) ||(pageConfig.ShowRequestOutgoingPayment &&
+		pageConfig.canRequestOutgoingPayment) ||(pageConfig.canCopyToAPInvoice && pageConfig.ShowCopyToAPInvoice)) {
+		<ion-button class="clickable" tollbarSelected title="{{'Copy' | translate}}" (click)="presentCopyPopover($event)">
+			<ion-icon name="copy-outline" color="primary" slot="icon-only"></ion-icon>
+		</ion-button>
+		<span class="split">|</span>
+		}
+		<ion-popover #copyPopover [isOpen]="isOpenCopyPopover" (didDismiss)="isOpenCopyPopover = false">
+			<ng-template>
+				<ion-content scroll-y="false">
+					<ion-list lines="none">
+						@if (pageConfig.canCopyToReceipt && pageConfig.ShowCopyToReceipt) {
+						<ion-item [button]="true" [detail]="false" (click)="copyPopover.dismiss() ;copyToReceipt()" title="{{'Copy to goods receipt' | translate}}">
+							<ion-icon name="clipboard-list" color="success" slot="start"></ion-icon>
+							<ion-label> {{'Copy to goods receipt' | translate}}</ion-label>
+						</ion-item>
+						} @if (pageConfig.ShowCopyToAPInvoice&& pageConfig.canCopyToAPInvoice) {
+						<ion-item title="{{'Copy to A/P invoice' | translate}}" [button]="true" [detail]="false" (click)="copyPopover.dismiss() ;createInvoice()">
+							<ion-icon name="receipt-outline" color="success" slot="start"></ion-icon>
+							<ion-label>{{'Copy to A/P invoice' | translate}}</ion-label>
+						</ion-item>
+						} @if (pageConfig.ShowRequestOutgoingPayment&& pageConfig.canRequestOutgoingPayment) {
+						<ion-item title="{{'Copy to outgoing payment' | translate}}" [button]="true" [detail]="false" (click)="copyPopover.dismiss() ;presentPopover()">
+							<ion-icon name="money-check" color="success" slot="start"></ion-icon>
+							<ion-label>{{'Copy to outgoing payment' | translate}}</ion-label>
+						</ion-item>
+						}
+					</ion-list>
+				</ion-content>
+			</ng-template>
+		</ion-popover>
+		@if (pageConfig.ShowSubmitOrders && pageConfig.canSubmitOrders) {
+		<ion-button fill="clear" title="Order submitted" (click)="submitOrders()">
+			<ion-icon slot="start" name="cart-outline"></ion-icon>
+		</ion-button>
+		} @if (pageConfig.ShowReOpen && pageConfig.canSendReOpenRequest) {
+		<ion-button fill="clear" title="Reopen" (click)="reOpen()">
+			<ion-icon slot="start" name="paper-plane"></ion-icon>
+		</ion-button>
+		} @if (segmentView=='s1' && pageConfig.canEdit) {
+		<ion-button (click)="addProduct()" title="{{'Add product' | translate}}">
+			<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+		</ion-button>
+		} @if (segmentView=='s1' && pageConfig.canExport && item?.Id) {
+		<ion-button class="ion-hide-sm-down" (click)="export()" title="{{'Export' | translate}}">
+			<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
+		</ion-button>
+		} @if (formGroup.controls.Status.value=='Draft' && pageConfig.canEdit) {
+		<ion-button (click)="importClick()" title="{{'Import product' | translate}}">
+			<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
+		</ion-button>
+		}
+		<ion-button (click)="print()" title="{{'Print' | translate}}">
+			<ion-icon slot="icon-only" name="print"></ion-icon>
+		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
 	<div id="ng-select-table" style="position: absolute"></div>
-	<div class="main-view safe-max-width" *ngIf="item && pageConfig.showSpinner==false" style="position: sticky; left: 0">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view safe-max-width" style="position: sticky; left: 0">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -97,21 +73,19 @@
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
 						<!-- <div class="c-control" *ngIf="item.Id">
-                            <label class="c-label" for="Id"># Id</label>
-                            <input class="c-input" id="Id" formControlName="Id" type="number">
-                        </div> -->
+              <label class="c-label" for="Id"># Id</label>
+              <input class="c-input" id="Id" formControlName="Id" type="number">
+            </div> -->
 						<app-form-control
 							(change)="saveOrder()"
 							[field]="{id: 'IDStorer', label: 'Goods owner', type: 'ng-select', dataSource: storerList , bindLabel: 'Name', bindValue: 'Id', placeholder: 'Search', form: formGroup}"
 						>
 						</app-form-control>
-
 						<app-form-control
 							(change)="changeVendor()"
 							[field]="{id: 'IDVendor', label: 'Vendor', type: 'ng-select-bp', dataSource: _vendorDataSource , bindLabel: 'Name', bindValue: 'Id', placeholder: 'Search', form: formGroup}"
 						>
 						</app-form-control>
-
 						<app-form-control
 							(change)="saveOrder()"
 							[field]="{id: 'IDWarehouse', label: 'Warehouse', type: 'ng-select-warehouse', placeholder: 'Search', form: formGroup}"
@@ -120,21 +94,18 @@
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control (change)="saveOrder()" [field]="{id: 'Code', label: 'PO code (Vendors)', type: 'text', form: formGroup}">
-							<small label *ngIf="item.Id">{{'Id' | translate}}: {{item.Id}}</small>
+							@if (item.Id) {
+							<small label>{{'Id' | translate}}: {{item.Id}}</small>
+							}
 						</app-form-control>
-
 						<app-form-control (change)="saveOrder()" [field]="{id: 'ExpectedReceiptDate', label: 'Expected receipt date', type: 'datetime-local', form: formGroup}">
 						</app-form-control>
-
 						<div class="c-control">
 							<label class="c-label" for="TotalAfterTax"
-								>{{'Value' | translate}}
-								<span
-									*ngIf="!formGroup.controls.TotalAfterTax.valid && !formGroup.controls.TotalAfterTax.pending && (formGroup.controls.TotalAfterTax.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								>{{'Value' | translate}} @if (!formGroup.controls.TotalAfterTax.valid && !formGroup.controls.TotalAfterTax.pending &&
+								(formGroup.controls.TotalAfterTax.dirty || submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
 							<span class="c-input disable">
 								<b>{{calcTotalAfterTax() | number: '1.0-0'}}</b>
@@ -144,7 +115,6 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -159,7 +129,8 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-			<div *ngIf="segmentView == 's2'">
+			@if (segmentView == 's2') {
+			<div>
 				<div class="ion-padding">
 					<ion-grid fixed>
 						<form [formGroup]="formGroup">
@@ -174,9 +145,7 @@
 										(change)="saveOrder();"
 										[field]="{ id: 'Code', type: 'text', label: 'PO Code (from Vendor)',form: formGroup }"
 									></app-form-control>
-
 									<app-form-control (change)="saveOrder();" [field]="{ id: 'Name', type: 'text', label: 'Name',form: formGroup }"></app-form-control>
-
 									<app-form-control
 										(change)="saveOrder();"
 										[field]="{
@@ -192,7 +161,6 @@
 									<app-form-control
 										[field]="{ id: 'PaymentStatus', type: 'ng-select', label: 'Payment status', dataSource: paymentStatusList, bindValue: 'Code', bindLabel: 'Name', form: formGroup }"
 									></app-form-control>
-
 									<app-form-control [field]="{id: 'CreatedBy', type: 'text', label: 'Created by', form: formGroup }"></app-form-control>
 									<app-form-control [field]="{id: 'CreatedDate', type: 'span-datetime', label: 'Created date', form: formGroup }"></app-form-control>
 									<app-form-control [field]="{id: 'ModifiedBy', type: 'text', label: 'Last modified by', form: formGroup }"></app-form-control>
@@ -202,7 +170,6 @@
 									<app-form-control
 										[field]="{id: 'IDBranch', type: 'branch-breadcrumbs', label: 'Branch', form: formGroup, dataSource: env.branchList }"
 									></app-form-control>
-
 									<app-form-control
 										(change)="saveOrder();"
 										[field]="{id: 'OrderDate', label: 'Order created date', type: 'datetime-local',form: formGroup}"
@@ -221,16 +188,16 @@
 										(change)="changeDate($event)"
 									>
 									</app-form-control>
-
+									@if (formGroup.get('SourceType').value && formGroup.get('SourceKey').value ) {
 									<app-form-control
-										*ngIf="formGroup.get('SourceType').value && formGroup.get('SourceKey').value "
 										[field]="{id: 'SourceKey', type : 'text', label: 
 										item.SourceType == 'FromPurchaseRequest'?'Purchase request' : 
 										item.SourceType =='FromPurchaseQuotation'?'Purchase quotation' :
 										item.SourceType == 'FromPurchaseSuggestion'? 'MRP Recommendation' : 'Source'
 										, form : formGroup}"
 									>
-										<small label class="danger" *ngIf="formGroup.get('SourceType').value">
+										@if (formGroup.get('SourceType').value) {
+										<small label class="danger">
 											<a
 												[ngClass]="{ 'no-check-dirty': noCheckDirty }"
 												class="clickable"
@@ -243,7 +210,9 @@
 												>#{{formGroup.get('SourceKey').value }} <ion-icon name="open-outline"></ion-icon
 											></a>
 										</small>
+										}
 									</app-form-control>
+									}
 									<app-form-control [field]="{id: 'Remark', type: 'textarea', label: 'Remark', form: formGroup }" (change)="saveChange()"></app-form-control>
 								</ion-col>
 							</ion-row>
@@ -251,11 +220,12 @@
 					</ion-grid>
 				</div>
 			</div>
-			<div *ngIf="segmentView == 's3'">
+			} @if (segmentView == 's3') {
+			<div>
+				@if (paymentDetailList) {
 				<app-data-table
 					[minHeight]="'calc(-500px + 100vh)!important'"
 					class="box-shadow"
-					*ngIf="paymentDetailList"
 					[rows]="paymentDetailList"
 					[(selectedRows)]="selectedItems"
 					[showSpinner]="showSpinnerPayment"
@@ -278,17 +248,21 @@
 					</datatable-column>
 					<datatable-column class="col-status" name="Status" property="Status">
 						<ng-template let-i="row" datatable-cell-template>
-							<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+							<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
+				}
 			</div>
+			}
 		</div>
 	</div>
+	}
 
 	<!-- Product list — same layout as forecast-detail Products segment (outside row-full) -->
 
-	<div class="main-view safe-max-width" *ngIf="segmentView == 's1' && item && pageConfig.showSpinner==false">
+	@if (segmentView == 's1' && item && pageConfig.showSpinner==false) {
+	<div class="main-view safe-max-width">
 		<app-purchase-order-items
 			#orderItems
 			[_item]="item"
@@ -304,6 +278,7 @@
 		>
 		</app-purchase-order-items>
 	</div>
+	}
 
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="uploadOrderLine($event)" />

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, NavParams, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, NavParams, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 	selector: 'app-purchase-order-interval-detail',
 	templateUrl: './purchase-order-interval-detail.page.html',
 	styleUrls: ['./purchase-order-interval-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderIntervalDetailPage extends PageBase {
@@ -46,10 +47,7 @@ export class PurchaseOrderIntervalDetailPage extends PageBase {
 		{ Name: 'Days', Code: 0 },
 		{ Name: 'On', Code: 1 },
 	];
-	monthlyDayDataSource = [
-		...Array.from({ length: 31 }, (_, i) => ({ Name: `${i + 1}`, Code: i + 1 })),
-		{ Name: 'Last', Code: 'LAST' },
-	];
+	monthlyDayDataSource = [...Array.from({ length: 31 }, (_, i) => ({ Name: `${i + 1}`, Code: i + 1 })), { Name: 'Last', Code: 'LAST' }];
 	monthlyWeekDataSource = [
 		{ Name: 'First', Code: 1 },
 		{ Name: 'Second', Code: 2 },
@@ -96,7 +94,6 @@ export class PurchaseOrderIntervalDetailPage extends PageBase {
 			ModifiedDate: new FormControl({ value: '', disabled: true }),
 		});
 	}
-
 
 	loadedData(event?: any, ignoredFromGroup?: boolean): void {
 		super.loadedData(event, ignoredFromGroup);

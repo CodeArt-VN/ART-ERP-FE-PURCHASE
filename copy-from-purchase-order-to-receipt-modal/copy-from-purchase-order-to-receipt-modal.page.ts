@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-copy-from-purchase-order-to-receipt-modal',
 	templateUrl: './copy-from-purchase-order-to-receipt-modal.page.html',
 	styleUrls: ['./copy-from-purchase-order-to-receipt-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
@@ -27,7 +28,7 @@ export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
 	constructor(
@@ -61,8 +62,8 @@ export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
 				if (res) {
 					this.item.IDWarehouse = res.IDWarehouse;
 				}
-			this.loadedData(event);
-		});
+				this.loadedData(event);
+			});
 		} else this.loadedData(event);
 	}
 
@@ -79,7 +80,6 @@ export class CopyFromPurchaseOrderToReceiptModalPage extends PageBase {
 		this._IDItemDataSource.selected = [...this.item._Items];
 		this._IDItemDataSource.initSearch();
 		this.formGroup.get('IDWarehouse').setValue(this.item.IDWarehouse);
-
 	}
 	changeWarehouse() {}
 	addRow(row: any) {

@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PROD_ItemInVendorProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { WMS_ItemService } from 'src/app/pages/WMS/.services/wms-item.service';
 	selector: 'app-purchase-quotation-items',
 	templateUrl: './purchase-quotation-items.component.html',
 	styleUrls: ['./purchase-quotation-items.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseQuotationItemsComponent extends PageBase {
@@ -106,18 +107,8 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 		const selectedItem = line._Item;
 		line.Status = line.Status ?? 'Open';
 		// Detail API no longer returns full UoMs/_Vendors — seed display-only; edit data via ItemPrices
-		const seedUoMs =
-			selectedItem?.UoMs?.length > 0
-				? selectedItem.UoMs
-				: line.IDItemUoM
-					? [{ Id: line.IDItemUoM, Name: line.UoMName, IsBaseUoM: false, PriceList: [] }]
-					: [];
-		const seedVendors =
-			selectedItem?._Vendors?.length > 0
-				? selectedItem._Vendors
-				: this._IDVendor
-					? [{ Id: this._IDVendor }]
-					: [];
+		const seedUoMs = selectedItem?.UoMs?.length > 0 ? selectedItem.UoMs : line.IDItemUoM ? [{ Id: line.IDItemUoM, Name: line.UoMName, IsBaseUoM: false, PriceList: [] }] : [];
+		const seedVendors = selectedItem?._Vendors?.length > 0 ? selectedItem._Vendors : this._IDVendor ? [{ Id: this._IDVendor }] : [];
 
 		const group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
@@ -127,7 +118,7 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					Keyword: term
+					Keyword: term,
 				});
 			}),
 			_IDUoMDataSource: [seedUoMs],
@@ -484,15 +475,13 @@ export class PurchaseQuotationItemsComponent extends PageBase {
 				QuantityRequired: this.formGroupQuantityProduct.controls.Quantity.value,
 				RequiredDate: this.formGroup.controls.RequiredDate.value,
 			};
-			this.env
-				.showLoading('Please wait for a few moments', this.purchaseQuotationService.addAllProductFromVendor(postDTO))
-				.then((rs) => {
-					if (rs) {
-						this.onRefresh.emit();
-					} else {
-						this.env.showMessage('Failed', 'danger');
-					}
-				});
+			this.env.showLoading('Please wait for a few moments', this.purchaseQuotationService.addAllProductFromVendor(postDTO)).then((rs) => {
+				if (rs) {
+					this.onRefresh.emit();
+				} else {
+					this.env.showMessage('Failed', 'danger');
+				}
+			});
 		}
 		this._isOpenAddAllProductFromVendor = false;
 	}

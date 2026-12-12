@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { PURCHASE_OrderIntervalProvider } from 'src/app/services/static/services.service';
@@ -7,15 +7,14 @@ import { FormBuilder } from '@angular/forms';
 import { PurchaseOrderIntervalDetailPage } from '../purchase-order-interval-detail/purchase-order-interval-detail.page';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 
-
 @Component({
 	selector: 'app-purchase-order-interval',
 	templateUrl: 'purchase-order-interval.page.html',
 	styleUrls: ['purchase-order-interval.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseOrderIntervalPage extends PageBase {
-
 	constructor(
 		public pageProvider: PURCHASE_OrderIntervalProvider,
 		public modalController: ModalController,
@@ -56,5 +55,4 @@ export class PurchaseOrderIntervalPage extends PageBase {
 		});
 		return await modal.present();
 	}
-
 }

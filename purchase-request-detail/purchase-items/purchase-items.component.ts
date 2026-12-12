@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HistoryService } from 'src/app/services/custom/history.service';
@@ -10,7 +10,13 @@ import { PURCHASE_RequestService } from '../../.services/purchase-request.servic
 import { IntervalItemModalComponent } from '../interval-item-modal/interval-item-modal';
 import { lib } from 'src/app/services/static/global-functions';
 
-@Component({ selector: 'app-purchase-items', templateUrl: './purchase-items.component.html', styleUrls: ['./purchase-items.component.scss'], standalone: false })
+@Component({
+	selector: 'app-purchase-items',
+	templateUrl: './purchase-items.component.html',
+	styleUrls: ['./purchase-items.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false,
+})
 export class PurchaseItemsComponent extends PageBase implements DoCheck {
 	private _historyViewIndex = -1;
 	_preloadItems;
@@ -89,9 +95,7 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 			this.addLine(i);
 		});
 		if (this.page?.pageConfig?.isHistoryView) {
-			(this.formGroup.controls.OrderLines as FormArray).controls.forEach((g) =>
-				g.enable({ emitEvent: false })
-			);
+			(this.formGroup.controls.OrderLines as FormArray).controls.forEach((g) => g.enable({ emitEvent: false }));
 		} else {
 			if (this.page?.pageConfig?.canEditPurchaseRequest != undefined) {
 				this.page.pageConfig.canEdit = this.page.pageConfig.canEditPurchaseRequest;
@@ -143,14 +147,16 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 			selectedItem?.UoMs?.length > 0
 				? selectedItem.UoMs
 				: line.IDItemUoM
-					? [{ Id: line.IDItemUoM, Name: line.UoMName || selectedItem?.UoMs?.find((u) => u.Id == line.IDItemUoM)?.Name || `#${line.IDItemUoM}`, IsBaseUoM: line.IDBaseUoM == line.IDItemUoM, PriceList: [] }]
+					? [
+							{
+								Id: line.IDItemUoM,
+								Name: line.UoMName || selectedItem?.UoMs?.find((u) => u.Id == line.IDItemUoM)?.Name || `#${line.IDItemUoM}`,
+								IsBaseUoM: line.IDBaseUoM == line.IDItemUoM,
+								PriceList: [],
+							},
+						]
 					: [];
-		const seedVendors =
-			selectedItem?._Vendors?.length > 0
-				? selectedItem._Vendors
-				: selectedItem?._Vendor?.Id
-					? [selectedItem._Vendor]
-					: [];
+		const seedVendors = selectedItem?._Vendors?.length > 0 ? selectedItem._Vendors : selectedItem?._Vendor?.Id ? [selectedItem._Vendor] : [];
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
 				return this.purchaseRequestService.itemSearch({
@@ -160,7 +166,7 @@ export class PurchaseItemsComponent extends PageBase implements DoCheck {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					Keyword: term
+					Keyword: term,
 				});
 			}),
 			_IDUoMDataSource: [seedUoMs],

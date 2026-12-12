@@ -1,8 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { diffDates } from '@fullcalendar/core/internal';
-import { ModalController, NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -14,6 +13,7 @@ import { PURCHASE_QuotationService } from '../.services/purchase-quotation.servi
 	selector: 'app-pricelist-version-modal',
 	templateUrl: './pricelist-version-modal.page.html',
 	styleUrls: ['./pricelist-version-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PriceListVersionModalPage extends PageBase {

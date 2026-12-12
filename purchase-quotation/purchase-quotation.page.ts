@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
@@ -15,6 +15,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-purchase-quotation',
 	templateUrl: 'purchase-quotation.page.html',
 	styleUrls: ['purchase-quotation.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PurchaseQuotationPage extends PageBase {
@@ -53,10 +54,10 @@ export class PurchaseQuotationPage extends PageBase {
 
 		Promise.all([this.env.getStatus('PurchaseQuotation'), this.sysConfigService.getConfig(this.env.selectedBranch, ['PQUsedApprovalModule'])]).then((values) => {
 			this.statusList = values[0];
-			if(values[1]){
+			if (values[1]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[1]
+					...values[1],
 				};
 			}
 			super.preLoadData(event);
@@ -88,7 +89,6 @@ export class PurchaseQuotationPage extends PageBase {
 			});
 	}
 
-	
 	updateMinimumOrderQty() {
 		if (this.submitAttempt) return;
 		this.submitAttempt = true;
@@ -212,35 +212,29 @@ export class PurchaseQuotationPage extends PageBase {
 	}
 
 	copyFromPurchaseRequest(id: any) {
-		this.env
-			.showLoading('Please wait for a few moments', this.purchaseRequestProvider.getAnItem(id, null))
-			.then((data: any) => {
-				let orderLines = data.OrderLines.filter((d) => d.Id);
-				orderLines.forEach((d) => (d._Vendors = d._Item._Vendors));
-				this.purchaseRequestProvider
-					.sendRequestQuotationToVendor(data.Id, orderLines, data.IDVendor, PurchaseQuotationModalPage, this.modalController, this.env)
-					.then((rs) => {
-						if (rs) {
-							this.env.showMessage('Purchase quotations created!', 'success');
-							this.refresh();
-							this.env.publishEvent({
-								Code: this.pageConfig.pageName,
-							});
-						}
+		this.env.showLoading('Please wait for a few moments', this.purchaseRequestProvider.getAnItem(id, null)).then((data: any) => {
+			let orderLines = data.OrderLines.filter((d) => d.Id);
+			orderLines.forEach((d) => (d._Vendors = d._Item._Vendors));
+			this.purchaseRequestProvider.sendRequestQuotationToVendor(data.Id, orderLines, data.IDVendor, PurchaseQuotationModalPage, this.modalController, this.env).then((rs) => {
+				if (rs) {
+					this.env.showMessage('Purchase quotations created!', 'success');
+					this.refresh();
+					this.env.publishEvent({
+						Code: this.pageConfig.pageName,
 					});
-			})
+				}
+			});
+		});
 	}
 
 	open() {
 		let Ids = this.selectedItems.map((d) => d.Id);
 		this.env
-			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () =>
-				this.pageProvider.open({ Ids: Ids })
-			)
+			.actionConfirm('SendQuotationRequest', this.selectedItems.length, this.item?.Name, this.pageConfig.pageTitle, () => this.pageProvider.open({ Ids: Ids }))
 			.then((x) => {
 				this.env.showMessage('Reopened', 'success');
 				this.env.publishEvent({ Code: this.pageConfig.pageName });
 				this.refresh();
-			})
+			});
 	}
 }
