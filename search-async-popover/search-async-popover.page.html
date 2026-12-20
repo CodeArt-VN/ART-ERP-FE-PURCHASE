@@ -36,7 +36,7 @@
 								></span
 							>
 							@if (i.ExpectedReceiptDate) {
-							<small> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+							<small> - {{i.ExpectedReceiptDate | erpDate: 'HH:mm dd/MM/yyyy'}}</small>
 							}
 							<p>
 								<span>{{i._Vendor?.Name || i.VendorName}}</span>
@@ -61,7 +61,7 @@
 							} @if (!i._Vendor && i._Requester) {
 							<span
 								>@if (i.RequiredDate) {
-								<small>{{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+								<small>{{i.RequiredDate | erpDate: 'HH:mm dd/MM/yyyy'}}</small>
 								} {{'Requester' | translate}}: {{i._Requester.Code}} - {{i._Requester.FullName}}</span
 							>
 							}
@@ -77,7 +77,7 @@
 							} @if (i._Requester) {
 							<p>
 								@if (i.RequiredDate) {
-								<small> {{i.RequiredDate | date: 'HH:mm dd/MM/yyyy'}}</small>
+								<small> {{i.RequiredDate | erpDate: 'HH:mm dd/MM/yyyy'}}</small>
 								} {{'Requester' | translate}}: {{i._Requester.Code}} - {{i._Requester.FullName}}
 							</p>
 							}
@@ -113,7 +113,7 @@
 							} @if (i.VehicleNumber) {
 							<small> Xe: {{i.VehicleNumber}}</small>
 							} @if (i.ExpectedReceiptDate) {
-							<small> - {{i.ExpectedReceiptDate | date: 'HH:mm dd/MM/yy'}}</small>
+							<small> - {{i.ExpectedReceiptDate | erpDate: 'HH:mm dd/MM/yy'}}</small>
 							}
 							<p>
 								<span>{{i.VendorName}}</span>

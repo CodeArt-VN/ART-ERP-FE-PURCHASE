@@ -278,7 +278,7 @@
 								<ion-label class="ion-text-wrap">
 									<h3>{{ p.Name }}</h3>
 									@if (p.AppliedDate) {
-										<p>{{ p.AppliedDate | date: 'yyyy-MM-dd HH:mm' }}</p>
+										<p>{{ p.AppliedDate | erpDate: 'yyyy-MM-dd HH:mm' }}</p>
 									}
 									@if (!p.AppliedDate) {
 										<p>{{ 'Price not applied' | translate }}</p>

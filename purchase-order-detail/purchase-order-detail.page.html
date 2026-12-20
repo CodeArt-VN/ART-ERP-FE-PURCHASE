@@ -238,13 +238,13 @@
 					<datatable-column class="col-code" filterControlType="text" name="Type" property="Type"> </datatable-column>
 					<datatable-column class="col-number" filterControlType="number" name="Amount" property="Amount"> </datatable-column>
 					<datatable-column class="col-date" filterControlType="date" name="Posting date" property="PostingDate">
-						<ng-template let-i="row" datatable-cell-template> {{i.PostingDate | date: 'dd/MM/yyyy HH: mm'}} </ng-template>
+						<ng-template let-i="row" datatable-cell-template> {{i.PostingDate | erpDate: 'dd/MM/yyyy HH: mm'}} </ng-template>
 					</datatable-column>
 					<datatable-column class="col-date" filterControlType="date" name="Document date" property="DocumentDate">
-						<ng-template let-i="row" datatable-cell-template> {{i.DocumentDate | date: 'dd/MM/yyyy HH: mm'}} </ng-template>
+						<ng-template let-i="row" datatable-cell-template> {{i.DocumentDate | erpDate: 'dd/MM/yyyy HH: mm'}} </ng-template>
 					</datatable-column>
 					<datatable-column class="col-date" filterControlType="date" name="Due date" property="DueDate">
-						<ng-template let-i="row" datatable-cell-template> {{i.DueDate | date: 'dd/MM/yyyy HH: mm'}} </ng-template>
+						<ng-template let-i="row" datatable-cell-template> {{i.DueDate | erpDate: 'dd/MM/yyyy HH: mm'}} </ng-template>
 					</datatable-column>
 					<datatable-column class="col-status" name="Status" property="Status">
 						<ng-template let-i="row" datatable-cell-template>

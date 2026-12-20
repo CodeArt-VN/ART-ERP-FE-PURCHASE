@@ -62,8 +62,8 @@ export class PurchaseOrderNotePage extends PageBase {
 		super.loadedData(event);
 
 		this.items.forEach((i) => {
-			i.OrderDateText = lib.dateFormat(i.OrderDate, 'dd/mm/yy hh:MM');
-			i.OrderTimeText = lib.dateFormat(i.OrderDate, 'hh:MM');
+			i.OrderDateText = lib.formatDisplayDateTime(i.OrderDate);
+			i.OrderTimeText = lib.formatDisplayTime(i.OrderDate);
 		});
 
 		if (this.id) {
@@ -97,8 +97,8 @@ export class PurchaseOrderNotePage extends PageBase {
 
 						for (let si = 0; si < this.sheets.length; si++) {
 							const o = this.sheets[si];
-							o.OrderDateText = lib.dateFormat(o.OrderDate, 'dd/mm/yy hh:MM');
-							o.ExpectedReceiptDateText = lib.dateFormat(o.ExpectedReceiptDate, 'dd/mm/yy hh:MM');
+							o.OrderDateText = lib.formatDisplayDateTime(o.OrderDate);
+							o.ExpectedReceiptDateText = lib.formatDisplayDateTime(o.ExpectedReceiptDate);
 							o.StatusText = lib.getAttrib(o.Status, this.statusList, 'Name', 'NA', 'Code');
 
 							QRCode.toDataURL(

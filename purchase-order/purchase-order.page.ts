@@ -108,10 +108,10 @@ export class PurchaseOrderPage extends PageBase {
 		}
 		const i = { ...row };
 		i.TotalAfterTaxText = lib.currencyFormat(i.TotalAfterTax);
-		i.ExpectedReceiptDateText = lib.dateFormat(i.ExpectedReceiptDate, 'dd/mm/yyyy');
-		i.ExpectedReceiptTimeText = lib.dateFormat(i.ExpectedReceiptDate, 'hh:MM');
-		i.OrderDateText = lib.dateFormat(i.OrderDate, 'dd/mm/yyyy');
-		i.OrderTimeText = lib.dateFormat(i.OrderDate, 'hh:MM');
+		i.ExpectedReceiptDateText = lib.formatDisplayDate(i.ExpectedReceiptDate);
+		i.ExpectedReceiptTimeText = lib.formatDisplayTime(i.ExpectedReceiptDate);
+		i.OrderDateText = lib.formatDisplayDate(i.OrderDate);
+		i.OrderTimeText = lib.formatDisplayTime(i.OrderDate);
 		i.StatusText = lib.getAttrib(i.Status, this.statusList, 'Name', '--', 'Code');
 		i.StatusColor = lib.getAttrib(i.Status, this.statusList, 'Color', 'dark', 'Code');
 		i.WarehouseName = this.env?.branchList?.find((d) => d.Id == i.IDWarehouse)?.Name;

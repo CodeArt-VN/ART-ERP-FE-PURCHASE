@@ -142,7 +142,7 @@ export class PurchaseOrderDetailPage extends PageBase {
 		this.buildFormGroup();
 
 		if (this.item) {
-			this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'hh:MM dd/mm/yyyy');
+			this.item.OrderDateText = lib.formatDisplayDateTime(this.item.OrderDate);
 			if (this.item.OrderLines) this.item.OrderLines.sort((a, b) => (a.Id > b.Id ? 1 : b.Id > a.Id ? -1 : 0));
 
 			if (!(this.item.Status == 'Draft' || this.item.Status == 'Unapproved')) {

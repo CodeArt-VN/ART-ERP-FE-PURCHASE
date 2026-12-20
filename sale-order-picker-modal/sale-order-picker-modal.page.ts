@@ -49,8 +49,8 @@ export class SaleOrderPickerModalPage extends PageBase {
 	loadedData(event) {
 		this.selectedItems = [];
 		this.items.forEach((i) => {
-			i.OrderTimeText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'hh:MM') : '';
-			i.OrderDateText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'dd/mm/yy') : '';
+			i.OrderTimeText = i.OrderDate ? lib.formatDisplayTime(i.OrderDate) : '';
+			i.OrderDateText = i.OrderDate ? lib.formatDisplayDate(i.OrderDate) : '';
 			i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 		});
 		super.loadedData(event);
