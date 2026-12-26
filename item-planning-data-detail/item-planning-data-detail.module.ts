@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { ItemPlanningDataDetailPage } from './item-planning-data-detail.page';
 import { ShareModule } from 'src/app/share.module';
 import { InputControlComponent } from 'src/app/components/controls/input-control.component';
@@ -16,7 +16,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-	imports: [CommonModule, FormsModule, ShareModule,IonicModule, ReactiveFormsModule, RouterModule.forChild(routes)],
+	imports: [CommonModule, FormsModule, ShareModule,IonicStandaloneModule, ReactiveFormsModule, RouterModule.forChild(routes)],
 	declarations: [ItemPlanningDataDetailPage],
 })
 export class ItemPlanningDataDetailPageModule {}

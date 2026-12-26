@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { ShareModule } from 'src/app/share.module';
 import { PurchaseRequestDetailPage } from './purchase-request-detail.page';
 import { PurchaseItemsComponentPageModule } from './purchase-items/purchase-items.component.module';
@@ -19,7 +19,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-	imports: [CommonModule, FormsModule, IonicModule, ReactiveFormsModule, PurchaseItemsComponentPageModule, PurchaseOrderModalPageModule, ShareModule, RouterModule.forChild(routes)],
+	imports: [CommonModule, FormsModule, IonicStandaloneModule, ReactiveFormsModule, PurchaseItemsComponentPageModule, PurchaseOrderModalPageModule, ShareModule, RouterModule.forChild(routes)],
 	declarations: [PurchaseRequestDetailPage, PurchaseQuotationModalPage, PriceListVersionModalPage, IntervalItemModalComponent],
 	exports: [PurchaseQuotationModalPage, PriceListVersionModalPage, IntervalItemModalComponent],
 })

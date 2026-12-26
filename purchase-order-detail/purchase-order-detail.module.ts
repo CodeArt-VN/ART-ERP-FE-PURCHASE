@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { ShareModule } from 'src/app/share.module';
 import { PurchaseOrderDetailPage } from './purchase-order-detail.page';
 import { SaleOrderPickerModalPage } from '../sale-order-picker-modal/sale-order-picker-modal.page';
@@ -17,7 +17,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-	imports: [CommonModule, FormsModule, IonicModule, ReactiveFormsModule, PurchaseOrderItemsComponentPageModule, ShareModule, RouterModule.forChild(routes)],
+	imports: [CommonModule, FormsModule, IonicStandaloneModule, ReactiveFormsModule, PurchaseOrderItemsComponentPageModule, ShareModule, RouterModule.forChild(routes)],
 	declarations: [PurchaseOrderDetailPage, SaleOrderPickerModalPage, CopyFromPurchaseOrderToReceiptModalPage],
 })
 export class PurchaseOrderDetailPageModule {}

@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { NavController, NavParams, PopoverController } from '@ionic/angular/lazy';
+import { NavController, NavParams, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { HRM_StaffProvider, PURCHASE_OrderProvider } from 'src/app/services/static/services.service';

@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,7 +9,7 @@ import { PriceListVersionModalPage } from '../pricelist-version-modal/pricelist-
 import { PurchaseOrderModalPageModule } from '../purchase-request-detail/purchase-order-modal/purchase-order-modal.module';
 
 @NgModule({
-	imports: [IonicModule, CommonModule, FormsModule, ShareModule, PurchaseOrderModalPageModule, RouterModule.forChild([{ path: '', component: PurchaseRequestPage }])],
+	imports: [IonicStandaloneModule, CommonModule, FormsModule, ShareModule, PurchaseOrderModalPageModule, RouterModule.forChild([{ path: '', component: PurchaseRequestPage }])],
 	declarations: [PurchaseRequestPage],
 })
 export class PurchaseRequestPageModule {}
